@@ -1,18 +1,24 @@
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.neighbors import KNeighborsClassifier
-import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report
 
-# Dummy training data for classification
-def predict_campaign_response(customer_data):
-    # Example: Predicting response based on 'Income' and 'MntWines'
-    X_train = np.array([[50000, 200], [100000, 500], [30000, 150], [80000, 400]])  # Dummy training data
-    y_train = np.array([1, 0, 1, 0])  # 1 means responded, 0 means no response
-    
-    model = RandomForestClassifier(n_estimators=100)
+def predict_campaign_response(data):
+    """
+    Train a Random Forest Classifier to predict campaign response.
+    """
+    # Features and target
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
+    y = data['Response']  # Target: Response to campaigns
+
+    # Train-test split
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    # Train model
+    model = RandomForestClassifier(random_state=42)
     model.fit(X_train, y_train)
-    
-    # Predict for new customer data
-    X_new = np.array([customer_data['Income'], customer_data['MntWines']]).reshape(1, -1)
-    response = model.predict(X_new)
-    
-    return {'response': response[0]}  # 1 = responded, 0 = did not respond
+
+    # Predict and evaluate
+    predictions = model.predict(X_test)
+    report = classification_report(y_test, predictions, output_dict=True)
+
+    return {"classification_report": report, "predictions": predictions.tolist()}

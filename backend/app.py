@@ -39,14 +39,8 @@ def segment():
         data_with_clusters = data.copy()
         data_with_clusters['Cluster'] = result['labels']
 
-        # Use original values for Year_Birth and Income
-        data_with_clusters['Year_Birth'] = data['Year_Birth']
-        data_with_clusters['Income'] = data['Income']
-
-        # Round numeric values to 2 decimals (except Year_Birth and Income)
-        numeric_columns = data_with_clusters.select_dtypes(include=['float64']).columns
-        columns_to_round = [col for col in numeric_columns if col not in ['Income']]
-        data_with_clusters[columns_to_round] = data_with_clusters[columns_to_round].round(2)
+        # Generate profile for each cluster
+        cluster_profiles = data_with_clusters.groupby('Cluster').mean().to_dict(orient='index')
 
         # Add human-readable cluster descriptions
         cluster_descriptions = {
@@ -56,17 +50,13 @@ def segment():
         }
         data_with_clusters['Cluster Description'] = data_with_clusters['Cluster'].map(cluster_descriptions)
 
-        # Select only relevant columns to display
+        # Select relevant columns
         relevant_columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster Description']
         data_to_display = data_with_clusters[relevant_columns]
 
-        # Debugging: Print data to check if it's correct
-        print("Data sent to frontend:")
-        print(data_to_display.head())
-
         # Convert to JSON
         table_data = data_to_display.to_dict(orient='records')
-        return jsonify({"table_data": table_data})
+        return jsonify({"table_data": table_data, "cluster_profiles": cluster_profiles})
 
     except Exception as e:
         print(f"Error: {e}")

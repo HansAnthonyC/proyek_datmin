@@ -1,25 +1,34 @@
-function createTable(data) {
-    console.log("Creating table with data:", data); // Debugging: Log the data
+function plotClusterData(data) {
+    const clusterDescriptions = data.map(row => row["Cluster Description"]);
+    const incomes = data.map(row => row["Income"]);
+    const spends = data.map(row => row["MntWines"]);
 
-    if (!data || data.length === 0) {
-        document.getElementById('results').innerHTML = '<p>No data to display</p>';
-        return;
-    }
+    const trace = {
+        x: incomes,
+        y: spends,
+        mode: 'markers',
+        marker: {
+            size: 10,
+            color: clusterDescriptions,
+            colorscale: 'Viridis',
+        },
+        text: clusterDescriptions,
+        type: 'scatter'
+    };
 
-    let tableHTML = '<table class="table table-striped">';
-    tableHTML += '<thead><tr>';
-    Object.keys(data[0]).forEach(key => {
-        tableHTML += `<th>${key.replace('_', ' ')}</th>`;
-    });
-    tableHTML += '</tr></thead><tbody>';
-    data.forEach(row => {
-        tableHTML += '<tr>';
-        Object.values(row).forEach(value => {
-            tableHTML += `<td>${value}</td>`;
-        });
-        tableHTML += '</tr>';
-    });
-    tableHTML += '</tbody></table>';
+    const layout = {
+        title: 'Customer Segmentation',
+        xaxis: { title: 'Income' },
+        yaxis: { title: 'Spending on Wines' },
+        width: 800, // Lebar grafik
+        height: 600, // Tinggi grafik
+        margin: {
+            l: 50, // Margin kiri
+            r: 50, // Margin kanan
+            t: 50, // Margin atas
+            b: 50  // Margin bawah
+        }
+    };
 
-    document.getElementById('results').innerHTML = tableHTML;
+    Plotly.newPlot('results', [trace], layout);
 }
