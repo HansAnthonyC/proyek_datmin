@@ -1,19 +1,25 @@
-// Anda bisa menambahkan kode ini untuk visualisasi interaktif menggunakan Plotly atau chart.js jika diperlukan
-// Misalnya, menggunakan Plotly untuk membuat grafik interaktif
+function createTable(data) {
+    console.log("Creating table with data:", data); // Debugging: Log the data
 
-function plotClusterData(data) {
-    const trace1 = {
-        x: data.x_values,
-        y: data.y_values,
-        mode: 'markers',
-        type: 'scatter'
-    };
+    if (!data || data.length === 0) {
+        document.getElementById('results').innerHTML = '<p>No data to display</p>';
+        return;
+    }
 
-    const layout = {
-        title: 'Cluster Visualization',
-        xaxis: { title: 'Feature 1' },
-        yaxis: { title: 'Feature 2' }
-    };
+    let tableHTML = '<table class="table table-striped">';
+    tableHTML += '<thead><tr>';
+    Object.keys(data[0]).forEach(key => {
+        tableHTML += `<th>${key.replace('_', ' ')}</th>`;
+    });
+    tableHTML += '</tr></thead><tbody>';
+    data.forEach(row => {
+        tableHTML += '<tr>';
+        Object.values(row).forEach(value => {
+            tableHTML += `<td>${value}</td>`;
+        });
+        tableHTML += '</tr>';
+    });
+    tableHTML += '</tbody></table>';
 
-    Plotly.newPlot('cluster-plot', [trace1], layout);
+    document.getElementById('results').innerHTML = tableHTML;
 }
