@@ -17,9 +17,19 @@ def preprocess_data(data):
         data[col] = data[col].astype('category').cat.codes
 
     # Fill missing values in numeric columns
+    imputer = SimpleImputer(strategy='mean')
     numerical_columns = data.select_dtypes(include=['int64', 'float64']).columns
-    imputer_numeric = SimpleImputer(strategy='mean')
-    data[numerical_columns] = imputer_numeric.fit_transform(data[numerical_columns])
+    data[numerical_columns] = imputer.fit_transform(data[numerical_columns])
+
+    # Fill missing values in categorical columns
+    categorical_columns = data.select_dtypes(include=['object']).columns
+    imputer_cat = SimpleImputer(strategy='most_frequent')
+    data[categorical_columns] = imputer_cat.fit_transform(data[categorical_columns])
+
+    # Make the education column as a category
+    if 'education' in data.columns:
+        data['education'] = data['education'].astype('category')
+        data['education'] = data['education'].cat.codes
 
     # Normalize numeric columns (except Income and Year_Birth)
     scaler = StandardScaler()
