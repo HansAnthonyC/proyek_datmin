@@ -84,6 +84,22 @@
        footer a:hover {
            text-decoration: underline;
        }
+
+       /* Back button style */
+       .btn-back {
+           background-color: #f39c12;
+           color: white;
+           font-weight: bold;
+           border-radius: 5px;
+           padding: 10px 20px;
+           text-decoration: none;
+           margin-top: 15px;
+       }
+
+       .btn-back:hover {
+           background-color: #e67e22;
+           transform: scale(1.05);
+       }
    </style>
 </head>
 <body>
@@ -91,6 +107,11 @@
    <nav class="navbar navbar-expand-lg navbar-light">
          <a class="navbar-brand ms-4" href="index.html">Customer Personality Analysis</a>
    </nav>
+
+   <!-- Back Button -->
+   <div class="container">
+       <a href="index.html" class="btn btn-back">Back to Dashboard</a>
+   </div>
 
    <div class="container">
        <h1>Clustering Results: <span id="method-title">K-Means Clustering</span></h1>
