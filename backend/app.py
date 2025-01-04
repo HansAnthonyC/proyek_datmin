@@ -6,7 +6,7 @@ from clustering import perform_kmeans, perform_hierarchical, plot_dendrogram
 from classification import random_forest_classifier, knn_classifier, recommend_target_market
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "http://127.0.0.1:8000"}})
 
 try:
     data = pd.read_csv('data/customer_segmentation.csv')
