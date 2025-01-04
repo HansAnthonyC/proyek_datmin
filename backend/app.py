@@ -7,27 +7,32 @@ from clustering import perform_kmeans, perform_hierarchical
 app = Flask(__name__)
 CORS(app)
 
+
 # Load dataset
 try:
     data = pd.read_csv('data/customer_segmentation.csv')
     print("Dataset loaded successfully.")
     data_processed = preprocess_data(data)
 except Exception as e:
-    print(f"Error loading dataset: {e}")
-    data_processed = None
+   print(f"Error loading dataset: {e}")
+   data_processed = None
+
 
 
 @app.route('/')
 def home():
-    return "Customer Personality Analysis API"
+   return "Customer Personality Analysis API"
+
 
 
 @app.route('/segment', methods=['POST'])
 def segment():
-    if data_processed is None:
-        return jsonify({"error": "Dataset not loaded"}), 500
+   if data_processed is None:
+       return jsonify({"error": "Dataset not loaded"}), 500
 
-    cluster_method = request.form.get('cluster_method')
+
+   cluster_method = request.form.get('cluster_method')
+
 
     try:
         data_with_clusters = data.copy()
@@ -44,32 +49,44 @@ def segment():
             }
             data_with_clusters['Cluster Description'] = data_with_clusters['Cluster'].map(cluster_descriptions).fillna("Cluster Not Defined")
 
-        elif cluster_method.lower() == 'hierarchical':
-            result_hierarchical = perform_hierarchical(data_processed)
-            data_with_clusters['Cluster'] = result_hierarchical['labels']
-            print(f"Cluster Labels (Hierarchical): {data_with_clusters['Cluster'].unique()}")  # Debugging
+        # Deskripsi klaster untuk Hierarchical
+        hierarchical_descriptions = {
+            1: "Group 1",
+            2: "Group 2",
+            3: "Group 3"
+        }
+        data_with_clusters['Hierarchical Cluster Description'] = data_with_clusters['Hierarchical Cluster'].map(hierarchical_descriptions)
 
-            cluster_descriptions = {
-                1: "Low Income, High Spending",
-                2: "Medium Income, Medium Spending",
-                3: "High Income, Low Spending"
-            }
-            data_with_clusters['Cluster Description'] = data_with_clusters['Cluster'].map(cluster_descriptions).fillna("Cluster Not Defined")
+        # Kolom yang relevan untuk tabel
+        relevant_columns = [
+            'Year_Birth', 'Income', 'MntWines', 'MntFruits',
+            'KMeans Cluster', 'KMeans Cluster Description',
+            'Hierarchical Cluster', 'Hierarchical Cluster Description'
+        ]
+        data_to_display = data_with_clusters[relevant_columns]
 
-        else:
-            return jsonify({"error": "Invalid clustering method"}), 400
+        # Handle NaN values
+        data_to_display = data_to_display.fillna("N/A")  # Replace NaN with "N/A"
+        table_data = data_to_display.to_dict(orient='records')
 
-        relevant_columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster', 'Cluster Description']
-        data_to_display = data_with_clusters[relevant_columns].fillna("N/A")
-
-        print("Sample Data to Send to Frontend:")  # Debugging
-        print(data_to_display.head())  # Tampilkan contoh data yang dikirim ke frontend
-
-        return jsonify({"table_data": data_to_display.to_dict(orient='records')})
+        return jsonify({"table_data": table_data})
 
     except Exception as e:
-        print(f"Error during clustering: {e}")
+        print(f"Error: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/dendrogram', methods=['POST'])
+def dendrogram():
+    try:
+        # Generate dendrogram and save as a file
+        plot_dendrogram(data_processed)
+
+        # Send the file to frontend
+        return send_file('dendrogram.png', mimetype='image/png')
+    except Exception as e:
+        print(f"Error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 if __name__ == '__main__':
-    app.run(debug=True)
+   app.run(debug=True)
