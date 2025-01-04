@@ -4,15 +4,19 @@ import matplotlib.pyplot as plt
 
 
 def perform_kmeans(data):
-   X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
-   kmeans = KMeans(n_clusters=3, random_state=42)
-   kmeans.fit(X)
-   data['Cluster'] = kmeans.predict(X)
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
+    kmeans = KMeans(n_clusters=3, random_state=42)
+    kmeans.fit(X)
+    # Memastikan panjang X dan data cocok
+    if len(X) == len(data):
+        data.loc[:, 'Cluster'] = kmeans.predict(X)  # Menggunakan .loc untuk menetapkan nilai
+    else:
+        raise ValueError(f"Length of X ({len(X)}) does not match length of data ({len(data)}).")
 
 
-   return {
-       "cluster_centers": kmeans.cluster_centers_.tolist(),
-       "labels": data['Cluster'].tolist()
+    return {
+        "cluster_centers": kmeans.cluster_centers_.tolist(),
+        "labels": data['Cluster'].tolist()
    }
 
 

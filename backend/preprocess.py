@@ -2,6 +2,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.impute import SimpleImputer
 import pandas as pd
 from datetime import datetime
+import numpy as np
+from scipy.stats import zscore
 
 def preprocess_data(data):
     # Convert Dt_Customer to Days_Customer
@@ -21,19 +23,16 @@ def preprocess_data(data):
     numerical_columns = data.select_dtypes(include=['int64', 'float64']).columns
     data[numerical_columns] = imputer.fit_transform(data[numerical_columns])
 
-    # Fill missing values in categorical columns
-    categorical_columns = data.select_dtypes(include=['object']).columns
-    imputer_cat = SimpleImputer(strategy='most_frequent')
-    data[categorical_columns] = imputer_cat.fit_transform(data[categorical_columns])
-
-    # Make the education column as a category
-    if 'education' in data.columns:
-        data['education'] = data['education'].astype('category')
-        data['education'] = data['education'].cat.codes
-
     # Normalize numeric columns (except Income and Year_Birth)
     scaler = StandardScaler()
     columns_to_scale = [col for col in numerical_columns if col not in ['Income', 'Year_Birth']]
     data[columns_to_scale] = scaler.fit_transform(data[columns_to_scale])
+
+    # Replace outliers with median for each numerical column
+    for col in numerical_columns:
+        median_value = data[col].median()  # Calculate the median for the column
+        # Find outliers using condition
+        outlier_indices = np.abs(zscore(data[col])) > 3  # Outliers are defined by Z-score > 3
+        data[col] = np.where(outlier_indices, median_value, data[col])  # Replace outliers with median
 
     return data
