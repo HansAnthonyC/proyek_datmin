@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cluster Summary</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
     <style>
         body {
             background: linear-gradient(135deg, #89f7fe, #66a6ff);
@@ -45,18 +48,73 @@
 <body>
     <h1>Classification Menu</h1>
     <div class="table-container">
-        <table class="table table-striped table-hover">
-            <thead>
-                <tr>
-                    <th>Cluster</th>
-                    <th>Description</th>
-                    <th>Count</th>
-                </tr>
-            </thead>
-            <tbody id="summary-table">
-                <!-- Data akan diisi melalui JavaScript -->
-            </tbody>
-        </table>
+        <form>
+            <div class="form-row">
+              <div class="form-group col-md-4">
+                <label for="inputyear">Year Birth</label>
+                <input type="number" class="form-control" id="inputyear" placeholder="1980" min="0">
+              </div>
+              <div class="form-group col-md-4">
+                <label for="inputEducation">Education</label>
+                <select id="inputEducation" class="form-control">
+                    <option selected value="basic">Basic</option>
+                    <option value="2nCyc">2n Cycle</option>
+                    <option value="graduation">Graduation</option>
+                    <option value="master">Master</option>
+                    <option value="phd">PhD</option>
+                  </select>
+              </div>
+              <div class="form-group col-md-4">
+                <label for="maritalStatus">Marital Status</label>
+                <select id="maritalStatus" class="form-control">
+                    <option selected value="single">Single</option>
+                    <option value="together">Together</option>
+                    <option value="married">Married</option>
+                    <option value="divorced">Divorced</option>
+                    <option value="widow">Widow</option>
+                  </select>
+              </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                  <label for="income">Income</label>
+                  <input type="number" class="form-control" id="income" placeholder="58138" min="0">
+                </div>
+                <div class="form-group col-md-4">
+                  <label for="inputRecency">Recency (Days)</label>
+                  <input type="number" class="form-control" id="inputRecency" placeholder="11" min="0">
+                </div>
+                <div class="form-group col-md-4">
+                  <label for="dealPurchase">Deals Purchases</label>
+                  <input type="number" class="form-control" id="dealPurchase" placeholder="4" min="0">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-4">
+                  <label for="webPurchase">Web Purchases</label>
+                  <input type="number" class="form-control" id="webPurchase" placeholder="8" min="0">
+                </div>
+                <div class="form-group col-md-4">
+                  <label for="storePurchase">Store Purchases</label>
+                  <input type="number" class="form-control" id="storePurchase" placeholder="10" min="0">
+                </div>
+                <div class="form-group col-md-4">
+                  <label for="webVisit">Web Visit (per Month)</label>
+                  <input type="number" class="form-control" id="webVisit" placeholder="3" min="0">
+                </div>
+              </div>
+            <div class="form-group">
+              <label for="complain">Complain</label>
+              <select id="complain" class="form-control">
+                <option selected value="1">Yes</option>
+                <option value="0">No</option>
+                
+              </select>
+            </div>
+            
+           
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </form>
     </div>
     <a href="result_classification.html" class="btn-see-details">See Details</a>
 
