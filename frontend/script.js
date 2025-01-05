@@ -3,7 +3,7 @@ document.getElementById('cluster-form').addEventListener('submit', function (eve
     let clusterMethod = document.getElementById('cluster-method').value;
     document.getElementById('results').innerHTML = '<p>Loading...</p>';
 
-    fetch('http://127.0.0.1:5000/segment', {
+    fetch('http://127.0.0.1:5001/segment', {
         method: 'POST',
         body: new URLSearchParams({ cluster_method: clusterMethod }),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
