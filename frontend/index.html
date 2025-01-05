@@ -151,7 +151,7 @@
        function runClassification() {
            const method = document.getElementById('classification-method').value;
            localStorage.setItem('classificationMethod', method);
-           alert(`Run Classification with ${method}`);
+           window.location.href = 'classification_menu.html';
        }
    </script>
 </body>
