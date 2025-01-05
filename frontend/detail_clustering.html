@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Clustering Results</title>
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+   <style>
+       body {
+           background: linear-gradient(135deg, #89f7fe, #66a6ff); /* Gradasi latar belakang */
+           font-family: 'Poppins', sans-serif;
+           color: #343a40;
+       }
+
+       h1 {
+           margin-top: 20px;
+           color: #132d4b;
+           text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+           font-weight: bold;
+           font-size: 2.5rem;
+           text-align: center;
+       }
+
+       /* Navbar Styling */
+       .navbar {
+           background-color: #2c3e50; /* Biru gelap untuk kontras */
+           box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+       }
+
+       .navbar .navbar-brand {
+           color: #ffffff; /* Putih untuk teks */
+           font-weight: bold;
+           font-size: 1.5rem;
+       }
+
+       .navbar .navbar-brand:hover {
+           color: #ecf0f1; /* Hover efek */
+           text-decoration: none;
+       }
+
+       .table-container {
+           margin: 40px auto;
+           padding: 20px;
+           background: #ffffff;
+           border-radius: 10px;
+           box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+           overflow-x: auto; /* Responsif untuk layar kecil */
+       }
+
+       .table th {
+           background-color: #5c6bc0;
+           color: white;
+           text-align: center;
+           font-weight: bold;
+       }
+
+       .table td, .table th {
+           text-align: center;
+           padding: 10px;
+           vertical-align: middle;
+       }
+
+       .table-striped tbody tr:nth-of-type(odd) {
+           background-color: #f9f9f9; /* Warna baris ganjil */
+       }
+
+       .table-striped tbody tr:hover {
+           background-color: #f1f1f1; /* Warna saat hover */
+       }
+
+       footer {
+           margin-top: 50px;
+           text-align: center;
+           color: #ffffff;
+           font-size: 14px;
+           text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+       }
+
+       footer a {
+           color: #ff8a65;
+           text-decoration: none;
+       }
+
+       footer a:hover {
+           text-decoration: underline;
+       }
+
+       /* Back button style */
+       .btn-back {
+           background-color: #f39c12;
+           color: white;
+           font-weight: bold;
+           border-radius: 5px;
+           padding: 10px 20px;
+           text-decoration: none;
+           margin-top: 15px;
+       }
+
+       .btn-back:hover {
+           background-color: #e67e22;
+           transform: scale(1.05);
+       }
+   </style>
+</head>
+<body>
+   <!-- Navbar -->
+   <nav class="navbar navbar-expand-lg navbar-light">
+         <a class="navbar-brand ms-4" href="index.html">Customer Personality Analysis</a>
+   </nav>
+
+   <!-- Back Button -->
+   <div class="container">
+       <a href="index.html" class="btn btn-back">Back to Dashboard</a>
+   </div>
+
+   <div class="container">
+       <h1>Clustering Results: <span id="method-title">K-Means Clustering</span></h1>
+
+       <div class="table-container">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Year Birth</th>
+                    <th>Income</th>
+                    <th>Mnt Wines</th>
+                    <th>Mnt Fruits</th>
+                    <th>Cluster</th>
+                    <th>Cluster Description</th>
+                </tr>
+            </thead>
+            <tbody id="results-table">
+                <!-- Rows akan diisi oleh JavaScript -->
+            </tbody>
+        </table>        
+       </div>
+
+       <footer>
+           Project Data Mining ❤️ by <a href="#">Kelompok 13</a>
+       </footer>
+   </div>
+
+   <script>
+       // Mengambil metode clustering dari localStorage
+       const method = localStorage.getItem('clusterMethod') || 'K-Means Clustering';
+       document.getElementById('method-title').textContent = method;
+
+       // Ambil data dan tampilkan
+       fetch('http://127.0.0.1:5000/segment', {
+        method: 'POST',
+        body: new URLSearchParams({ cluster_method: method.toLowerCase() }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.table_data) {
+                const resultsTable = document.getElementById('results-table');
+                resultsTable.innerHTML = ''; // Clear existing rows
+
+                // Tentukan kolom sesuai dengan yang dikirim oleh backend
+                const columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster', 'Cluster Description'];
+
+                data.table_data.forEach((row) => {
+                    const tr = document.createElement('tr');
+                    columns.forEach((col) => {
+                        const td = document.createElement('td');
+                        // Pastikan nilai 0 tidak diganti dengan 'N/A'
+                        td.textContent = row[col] !== null && row[col] !== undefined ? row[col] : 'N/A';
+                        tr.appendChild(td);
+                    });
+                    resultsTable.appendChild(tr);
+                });
+            }
+        })
+        .catch((error) => {
+            console.error('Error fetching clustering data:', error);
+        });
+   </script>
+</body>
+</html>

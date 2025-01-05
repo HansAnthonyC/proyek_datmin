@@ -1,6 +1,6 @@
 from sklearn.cluster import KMeans
 from scipy.cluster.hierarchy import linkage, fcluster, dendrogram
-import matplotlib.pyplot as plt
+import pandas as pd
 
 def perform_kmeans(data, n_clusters=3):
     """
@@ -11,11 +11,18 @@ def perform_kmeans(data, n_clusters=3):
     kmeans.fit(X)
     data['Cluster'] = kmeans.predict(X)
 
-    print("Centroid Cluster:", kmeans.cluster_centers_)
-    return {
-        "cluster_centers": kmeans.cluster_centers_.tolist(),
-        "labels": data['Cluster'].tolist()
-    }
+    # Cluster description
+    cluster_summary = (
+        data.groupby('Cluster')
+        .size()
+        .reset_index(name='Count')
+        .assign(Description=lambda df: df['Cluster'].map({
+            0: "High Income, Low Spending",
+            1: "Medium Income, Medium Spending",
+            2: "Low Income, High Spending"
+        }))
+    )
+    return cluster_summary, data
 
 def perform_hierarchical(data, n_clusters=3):
     """
