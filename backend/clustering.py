@@ -11,7 +11,17 @@ def perform_kmeans(data, n_clusters=3):
     kmeans.fit(X)
     data['Cluster'] = kmeans.predict(X)
 
-    # Cluster description
+    print("Centroid Cluster:", kmeans.cluster_centers_)
+    return {
+        "cluster_centers": kmeans.cluster_centers_.tolist(),
+        "labels": data['Cluster'].tolist()
+    }
+
+
+def get_cluster_summary(data):
+    """
+    Generate a summary of the clusters.
+    """
     cluster_summary = (
         data.groupby('Cluster')
         .size()
@@ -22,7 +32,7 @@ def perform_kmeans(data, n_clusters=3):
             2: "Low Income, High Spending"
         }))
     )
-    return cluster_summary, data
+    return cluster_summary
 
 def perform_hierarchical(data, n_clusters=3):
     """
