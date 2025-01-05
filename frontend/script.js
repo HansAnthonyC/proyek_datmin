@@ -24,6 +24,30 @@ document.getElementById('cluster-form').addEventListener('submit', function (eve
             console.error("Error:", error);
             document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
         });
+        
+    // Fetch summary data
+    fetch('http://127.0.0.1:5000/cluster_summary', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            const summaryTable = document.getElementById('summary-table');
+            summaryTable.innerHTML = ''; // Clear existing rows
+
+            data.table_summary.forEach((row) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.Cluster}</td>
+                    <td>${row.Description}</td>
+                    <td>${row.Count}</td>
+                `;
+                summaryTable.appendChild(tr);
+            });
+        })
+        .catch((error) => {
+            console.error('Error fetching clustering data:', error);
+        });
 });
 
 function createTable(data) {
