@@ -71,5 +71,22 @@ def segment():
         print(f"Error during clustering: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/visualize', methods=['POST'])
+def visualize():
+    cluster_method = request.form.get('cluster_method', 'kmeans')
+    n_clusters = int(request.form.get('n_clusters', 3))
+
+    if cluster_method == 'kmeans':
+        result = perform_kmeans(data, n_clusters=n_clusters)
+    elif cluster_method == 'hierarchical':
+        result = perform_hierarchical(data, n_clusters=n_clusters)
+    else:
+        return jsonify({"error": "Invalid clustering method"}), 400
+
+    return jsonify({
+        "clusters": data.to_dict(orient='records'),
+        "linkageData": result.get('linkageData', [])
+    })
+
 if __name__ == '__main__':
     app.run(debug=True, port=5001)

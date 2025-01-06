@@ -18,19 +18,16 @@ def perform_kmeans(data, n_clusters=3):
     }
 
 def perform_hierarchical(data, n_clusters=3):
-    """
-    Perform Hierarchical clustering on the dataset.
-    """
-    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
+    from scipy.cluster.hierarchy import linkage, fcluster
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
 
     if X.isnull().values.any():
-        print("Warning: Data contains NaN values. Filling NaN with mean.")
-        X = X.fillna(X.mean())
+        X = X.fillna(X.mean())  # Handle missing values
 
-    linked = linkage(X, method='ward')
+    linked = linkage(X, method='single')  # Generate linkage matrix
     cluster_labels = fcluster(linked, t=n_clusters, criterion='maxclust')
 
-    data['Cluster'] = cluster_labels
     return {
-        "labels": cluster_labels.tolist()
+        "labels": cluster_labels.tolist(),
+        "linkageData": linked.tolist()  # Convert linkage matrix to list for JSON serialization
     }

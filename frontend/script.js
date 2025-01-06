@@ -1,59 +1,56 @@
-document.getElementById('cluster-form').addEventListener('submit', function (event) {
-    event.preventDefault();
-    let clusterMethod = document.getElementById('cluster-method').value;
-    document.getElementById('results').innerHTML = '<p>Loading...</p>';
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('cluster-form');
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const clusterMethod = document.getElementById('cluster-method').value;
+            document.getElementById('results').innerHTML = '<p>Loading...</p>';
 
-    fetch('http://127.0.0.1:5001/segment', {
-        method: 'POST',
-        body: new URLSearchParams({ cluster_method: clusterMethod }),
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-    })
-        .then(response => response.json())
-        .then(data => {
-            console.log("API response received:", data); // Debug API response
-            if (data.error) {
-                document.getElementById('results').innerHTML = `<p>Error: ${data.error}</p>`;
-                return;
-            }
-            if (data.table_data) {
-                console.log("Data table received:", data.table_data); // Debug table data
-                createTable(data.table_data);
-            }
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
+            fetch('http://127.0.0.1:5001/visualize', {
+                method: 'POST',
+                body: new URLSearchParams({ cluster_method: clusterMethod }),
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.clusters) {
+                        createScatterPlot(data.clusters);
+                        createBarChart(data.clusters);
+                        createDendrogram(data.linkageData); // Jika dendrogram tersedia
+                        createTable(data.clusters); // Tambahkan tabel dari data
+                        document.getElementById('results').innerHTML = '<p>Clustering successful!</p>';
+                    } else {
+                        console.error('No clusters found in response');
+                        document.getElementById('results').innerHTML = '<p>No clusters found.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching cluster data:', error);
+                    document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
+                });
         });
+    }
 
-    // Fetch summary data
-fetch('http://127.0.0.1:5001/cluster_summary', {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json' },
-})
-    .then((response) => response.json())
-    .then((data) => {
-        const summaryTable = document.getElementById('summary-table');
-        summaryTable.innerHTML = ''; // Clear existing rows
-
-        if (data.table_summary) {
-            data.table_summary.forEach((row) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${row.Cluster}</td>
-                    <td>${row.Description}</td>
-                    <td>${row.Count}</td>
-                `;
-                summaryTable.appendChild(tr);
-            });
-        } else {
-            summaryTable.innerHTML = '<tr><td colspan="3">No data available</td></tr>';
-        }
-    })
-    .catch((error) => {
-        console.error('Error fetching clustering data:', error);
-        document.getElementById('summary-table').innerHTML = '<tr><td colspan="3">Error loading data</td></tr>';
-    });
-
+    if (document.getElementById('scatter-plot')) {
+        fetch('http://127.0.0.1:5001/visualize', {
+            method: 'POST',
+            body: new URLSearchParams({
+                cluster_method: 'kmeans',
+                n_clusters: 3,
+            }),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.clusters) {
+                    createScatterPlot(data.clusters);
+                    createBarChart(data.clusters);
+                } else {
+                    console.error('No clusters found in response');
+                }
+            })
+            .catch(error => console.error('Error fetching cluster data:', error));
+    }
 });
 
 function createTable(data) {
@@ -86,4 +83,76 @@ function createTable(data) {
     tableHTML += '</tbody></table>';
 
     document.getElementById('results').innerHTML = tableHTML;
+}
+
+function createScatterPlot(data) {
+    const clusters = [...new Set(data.map(d => d.Cluster))];
+    const traces = clusters.map(cluster => {
+        const clusterData = data.filter(d => d.Cluster === cluster);
+        return {
+            x: clusterData.map(d => d.Income),
+            y: clusterData.map(d => d.MntWines),
+            mode: 'markers',
+            type: 'scatter',
+            name: `Cluster ${cluster}`,
+        };
+    });
+
+    const layout = {
+        title: 'Customer Segmentation: Scatter Plot',
+        xaxis: { title: 'Income' },
+        yaxis: { title: 'Mnt Wines' },
+    };
+
+    Plotly.newPlot('scatter-plot', traces, layout);
+}
+
+function createDendrogram(linkageData) {
+    const traces = [{
+        type: 'scatter',
+        x: [],
+        y: [],
+        mode: 'lines',
+        line: { color: 'black' }
+    }];
+
+    linkageData.forEach(row => {
+        const [x1, x2, distance, _] = row;
+        traces[0].x.push(x1, x2, null);  // Add x-coordinates
+        traces[0].y.push(distance, distance, null);  // Add y-coordinates
+    });
+
+    const layout = {
+        title: 'Dendrogram',
+        xaxis: { title: 'Cluster Index' },
+        yaxis: { title: 'Distance' }
+    };
+
+    Plotly.newPlot('dendrogram', traces, layout);
+}
+
+function createBarChart(data) {
+    const clusterCounts = data.reduce((acc, d) => {
+        acc[d.Cluster] = (acc[d.Cluster] || 0) + 1;
+        return acc;
+    }, {});
+
+    const x = Object.keys(clusterCounts);
+    const y = Object.values(clusterCounts);
+
+    const trace = {
+        x: x,
+        y: y,
+        type: 'bar',
+        text: y.map(count => `${count} Customers`),
+        textposition: 'auto',
+    };
+
+    const layout = {
+        title: 'Cluster Distribution',
+        xaxis: { title: 'Cluster' },
+        yaxis: { title: 'Count' },
+    };
+
+    Plotly.newPlot('bar-chart', [trace], layout);
 }
