@@ -1,24 +1,26 @@
 from sklearn.cluster import KMeans
 from scipy.cluster.hierarchy import linkage, fcluster, dendrogram
 import pandas as pd
+import numpy as np
+
+def clean_data_for_json(data):
+    """
+    Convert NaN, Infinity, or other invalid JSON values to valid formats.
+    """
+    return np.nan_to_num(data, nan=0, posinf=0, neginf=0).tolist()
 
 def perform_kmeans(data, n_clusters=3):
-    """
-    Perform K-Means clustering on the dataset.
-    """
     X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
     kmeans = KMeans(n_clusters=n_clusters, random_state=42)
     kmeans.fit(X)
     data['Cluster'] = kmeans.predict(X)
 
-    print("Centroid Cluster:", kmeans.cluster_centers_)
     return {
-        "cluster_centers": kmeans.cluster_centers_.tolist(),
-        "labels": data['Cluster'].tolist()
+        "cluster_centers": clean_data_for_json(kmeans.cluster_centers_),
+        "labels": clean_data_for_json(data['Cluster']),
     }
 
 def perform_hierarchical(data, n_clusters=3):
-    from scipy.cluster.hierarchy import linkage, fcluster
     X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
 
     if X.isnull().values.any():
@@ -28,6 +30,6 @@ def perform_hierarchical(data, n_clusters=3):
     cluster_labels = fcluster(linked, t=n_clusters, criterion='maxclust')
 
     return {
-        "labels": cluster_labels.tolist(),
-        "linkageData": linked.tolist()  # Convert linkage matrix to list for JSON serialization
+        "labels": clean_data_for_json(cluster_labels),
+        "linkageData": clean_data_for_json(linked)
     }

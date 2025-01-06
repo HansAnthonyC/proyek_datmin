@@ -11,23 +11,29 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: new URLSearchParams({ cluster_method: clusterMethod }),
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             })
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Failed to fetch clustering data");
+                    }
+                    return response.json();
+                })
                 .then(data => {
-                    if (data.clusters) {
-                        createScatterPlot(data.clusters);
-                        createBarChart(data.clusters);
-                        createDendrogram(data.linkageData); // Jika dendrogram tersedia
-                        createTable(data.clusters); // Tambahkan tabel dari data
-                        document.getElementById('results').innerHTML = '<p>Clustering successful!</p>';
-                    } else {
-                        console.error('No clusters found in response');
-                        document.getElementById('results').innerHTML = '<p>No clusters found.</p>';
+                    console.log('Received data:', data); // Debugging data
+                    if (!data.clusters || !Array.isArray(data.clusters)) {
+                        throw new Error("Invalid data format received");
+                    }
+                    createScatterPlot(data.clusters);
+                    createBarChart(data.clusters);
+                    if (data.linkageData) {
+                        createDendrogram(data.linkageData);
                     }
                 })
+                
                 .catch(error => {
-                    console.error('Error fetching cluster data:', error);
+                    console.error('Error fetching or processing data:', error);
                     document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
                 });
+            
         });
     }
 

@@ -1,106 +1,118 @@
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import classification_report
+from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, classification_report
+import pandas as pd
+import numpy as np
 
-from sklearn.metrics import accuracy_score, classification_report
+# Preprocessing dan pelatihan model
+# Preprocessing dan pelatihan model
+def train_random_forest(data, features, target):
+    """
+    Fungsi untuk melatih model Random Forest dan menampilkan data yang menghasilkan prediksi label 1.
+    """
+    # Pisahkan data menjadi X (fitur) dan y (target)
+    X = data[features]
+    y = data[target]
 
+    # Split data menjadi data latih dan uji
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-def random_forest_classifier(data):
-   # Fitur yang relevan untuk klasifikasi
-   X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
-   y = data['Response']  # Target untuk klasifikasi
+    # Normalisasi data
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
 
-   # Fitur yang relevan untuk klasifikasi
-   X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
-   y = data['Response']  # Target untuk klasifikasi
+    # Train model Random Forest
+    rf = RandomForestClassifier(n_estimators=100, random_state=42)
+    rf.fit(X_train_scaled, y_train)
 
+    # Evaluasi model
+    y_pred = rf.predict(X_test_scaled)
+    accuracy = accuracy_score(y_test, y_pred)
+    report = classification_report(y_test, y_pred)
 
-   # Splitting dataset into training and testing sets
-   X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
-   # Splitting dataset into training and testing sets
-   X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+    # Identifikasi indeks di mana prediksi adalah 1
+    indices_predicted_1 = [i for i, label in enumerate(y_pred) if label == 0]
 
+    # Ambil data asli dari X_test dan y_test sesuai indeks
+    data_predicted_1 = X_test.iloc[indices_predicted_1].copy()  # Data asli
+    data_predicted_1['Actual_Label'] = y_test.iloc[indices_predicted_1].values  # Label asli
+    data_predicted_1['Predicted_Label'] = 0  # Label prediksi
 
-   # Inisialisasi model Random Forest
-   model = RandomForestClassifier(n_estimators=100, random_state=42)
-   model.fit(X_train, y_train)
+    # Tampilkan hasil
+    print("Data di X_test yang menghasilkan Predicted Label = 1:")
+    print(data_predicted_1)
+    print("Distribusi Prediksi:", np.unique(y_pred, return_counts=True))
 
-   # Inisialisasi model Random Forest
-   model = RandomForestClassifier(n_estimators=100, random_state=42)
-   model.fit(X_train, y_train)
-
-
-   # Evaluasi model
-   y_pred = model.predict(X_test)
-   accuracy = accuracy_score(y_test, y_pred)
-   report = classification_report(y_test, y_pred, output_dict=True)
-
-
-   # Evaluasi model
-   y_pred = model.predict(X_test)
-   accuracy = accuracy_score(y_test, y_pred)
-   report = classification_report(y_test, y_pred, output_dict=True)
-
-
-   # Fitur paling penting
-   feature_importances = model.feature_importances_
-
-
-   return {
-       "accuracy": accuracy,
-       "classification_report": report,
-       "feature_importances": dict(zip(X.columns, feature_importances))
-   }
-
-   # Fitur paling penting
-   feature_importances = model.feature_importances_
+    return rf, scaler, accuracy, report
 
 
-   return {
-       "accuracy": accuracy,
-       "classification_report": report,
-       "feature_importances": dict(zip(X.columns, feature_importances))
-   }
+
+# Fungsi prediksi
+def predict_random_forest(model, scaler, input_data, education_map, marital_status_map):
+    try:
+        # Mapping kategori input
+        input_data['Education'] = education_map[input_data['Education']]
+    except KeyError:
+        raise ValueError(f"Education value '{input_data['Education']}' not recognized. Please check the input.")
+
+    try:
+        input_data['Marital_Status'] = marital_status_map[input_data['Marital_Status']]
+    except KeyError:
+        raise ValueError(f"Marital Status value '{input_data['Marital_Status']}' not recognized. Please check the input.")
+    
+    # Konversi ke DataFrame
+    input_df = pd.DataFrame([input_data])
+    input_scaled = scaler.transform(input_df)
+
+    # Prediksi
+    prediction = model.predict(input_scaled)
+    return int(prediction[0])
+
 
 
 def knn_classifier(data):
-   X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
-   y = data['Response']
+    # Define features (X) and target (y)
+    features = ['Year_Birth', 'Income', 'Education', 'Marital_Status', 'Recency',
+                'NumDealsPurchases', 'NumWebPurchases', 'NumStorePurchases', 
+                'NumWebVisitsMonth', 'Complain']
+    target = 'Response'
 
-   X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
-   y = data['Response']
+    X = data[features]
+    y = data[target]
 
+    # Split the data into training and testing sets
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-   X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    # Train a KNN classifier
+    knn = KNeighborsClassifier(n_neighbors=5)
+    knn.fit(X_train, y_train)
 
-   X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    # Evaluate the model
+    predictions = knn.predict(X_test)
+    report = classification_report(y_test, predictions, output_dict=True)
 
-
-   knn = KNeighborsClassifier(n_neighbors=5)
-   knn.fit(X_train, y_train)
-
-   knn = KNeighborsClassifier(n_neighbors=5)
-   knn.fit(X_train, y_train)
-
-
-   predictions = knn.predict(X_test)
-   report = classification_report(y_test, predictions, output_dict=True)
-
-   predictions = knn.predict(X_test)
-   report = classification_report(y_test, predictions, output_dict=True)
+    return {"classification_report": report, "predictions": predictions.tolist()}
 
 
-   return {"classification_report": report, "predictions": predictions.tolist()}
-   return {"classification_report": report, "predictions": predictions.tolist()}
+def predict_knn(model, scaler, input_data, education_map, marital_status_map):
+    try:
+        # Mapping kategori input
+        input_data['Education'] = education_map[input_data['Education']]
+    except KeyError:
+        raise ValueError(f"Education value '{input_data['Education']}' not recognized. Please check the input.")
+    
+    try:
+        input_data['Marital_Status'] = marital_status_map[input_data['Marital_Status']]
+    except KeyError:
+        raise ValueError(f"Marital Status value '{input_data['Marital_Status']}' not recognized. Please check the input.")
+    
+    # Konversi ke DataFrame
+    input_df = pd.DataFrame([input_data])
+    input_scaled = scaler.transform(input_df)
 
-
-
-def recommend_target_market(data):
-   """
-   Recommend customers who are most likely to respond to campaigns.
-   """
-   recommended_customers = data[data['Response'] == 1]
-   return recommended_customers[['ID', 'Income', 'MntWines', 'MntFruits']]
-
+    # Prediksi
+    prediction = model.predict(input_scaled)
+    return int(prediction[0])

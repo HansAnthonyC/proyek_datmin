@@ -1,8 +1,10 @@
-from flask import Flask, jsonify, request, send_file
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 import pandas as pd
 from preprocess import preprocess_data
 from clustering import perform_kmeans, perform_hierarchical
+from classification import train_random_forest, predict_random_forest, predict_knn
+from classification_preprocess import preprocess_data_classification, education_map, marital_status_map
 
 app = Flask(__name__)
 CORS(app)
@@ -87,6 +89,41 @@ def visualize():
         "clusters": data.to_dict(orient='records'),
         "linkageData": result.get('linkageData', [])
     })
+
+
+features = [
+    'Year_Birth', 'Income', 'Education', 'Marital_Status', 'Recency',
+    'NumDealsPurchases', 'NumWebPurchases', 'NumStorePurchases', 'NumWebVisitsMonth', 'Complain'
+]
+target = 'Response'
+
+# Preprocess dataset
+data = preprocess_data_classification(data)
+rf_model, scaler, accuracy, report = train_random_forest(data, features, target)
+print(f"Model trained with random forest accuracy: {accuracy}")
+
+@app.route('/classify/random_forest', methods=['POST'])
+def classify_random_forest():
+    input_data = request.json
+    try:
+        # Prediksi menggunakan fungsi dari classification.py
+        prediction = predict_random_forest(rf_model, scaler, input_data, education_map, marital_status_map)
+        return jsonify({"prediction": prediction})
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
+
+@app.route('/classify/knn', methods=['POST'])
+def classify_knn():  # Change function name here to classify_knn
+    input_data = request.json
+    try:
+        # Prediksi menggunakan fungsi dari classification.py
+        prediction = predict_knn(rf_model, scaler, input_data, education_map, marital_status_map)
+        return jsonify({"prediction": prediction})
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)

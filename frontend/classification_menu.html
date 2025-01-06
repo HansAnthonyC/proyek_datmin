@@ -1,148 +1,260 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cluster Summary</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classification Menu</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
+      integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+      integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"
+      integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
+      integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+      crossorigin="anonymous"
+    ></script>
     <style>
-        body {
-            background: linear-gradient(135deg, #89f7fe, #66a6ff);
-            font-family: 'Poppins', sans-serif;
-            color: #343a40;
-        }
-        h1 {
-            text-align: center;
-            margin-top: 20px;
-            color: #132d4b;
-            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
-        }
-        .table-container {
-            margin: 40px auto;
-            padding: 20px;
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-        }
-        .btn-see-details {
-            display: block;
-            margin: 20px auto;
-            padding: 10px 20px;
-            font-weight: bold;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            text-align: center;
-            text-decoration: none;
-        }
-        .btn-see-details:hover {
-            background-color: #2980b9;
-            transform: scale(1.05);
-        }
+      body {
+        background: linear-gradient(135deg, #89f7fe, #66a6ff);
+        font-family: "Poppins", sans-serif;
+        color: #343a40;
+      }
+      h1 {
+        text-align: center;
+        margin-top: 20px;
+        color: #132d4b;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      .table-container {
+        margin: 40px auto;
+        padding: 20px;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+      }
+      .btn-back {
+        display: block;
+        margin: 20px auto;
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #3f51b5;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        text-align: center;
+        text-decoration: none;
+      }
+      .btn-back:hover {
+        background-color: #26c6da;
+        transform: scale(1.05);
+      }
     </style>
-</head>
-<body>
-    <h1>Classification Menu</h1>
+  </head>
+  <body>
+    <h1>Classification Menu: <span id="model-title">Model Name</span></h1>
     <div class="table-container">
-        <form>
-            <div class="form-row">
-              <div class="form-group col-md-4">
-                <label for="inputyear">Year Birth</label>
-                <input type="number" class="form-control" id="inputyear" placeholder="1980" min="0">
-              </div>
-              <div class="form-group col-md-4">
-                <label for="inputEducation">Education</label>
-                <select id="inputEducation" class="form-control">
-                    <option selected value="basic">Basic</option>
-                    <option value="2nCyc">2n Cycle</option>
-                    <option value="graduation">Graduation</option>
-                    <option value="master">Master</option>
-                    <option value="phd">PhD</option>
-                  </select>
-              </div>
-              <div class="form-group col-md-4">
-                <label for="maritalStatus">Marital Status</label>
-                <select id="maritalStatus" class="form-control">
-                    <option selected value="single">Single</option>
-                    <option value="together">Together</option>
-                    <option value="married">Married</option>
-                    <option value="divorced">Divorced</option>
-                    <option value="widow">Widow</option>
-                  </select>
-              </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group col-md-4">
-                  <label for="income">Income</label>
-                  <input type="number" class="form-control" id="income" placeholder="58138" min="0">
-                </div>
-                <div class="form-group col-md-4">
-                  <label for="inputRecency">Recency (Days)</label>
-                  <input type="number" class="form-control" id="inputRecency" placeholder="11" min="0">
-                </div>
-                <div class="form-group col-md-4">
-                  <label for="dealPurchase">Deals Purchases</label>
-                  <input type="number" class="form-control" id="dealPurchase" placeholder="4" min="0">
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group col-md-4">
-                  <label for="webPurchase">Web Purchases</label>
-                  <input type="number" class="form-control" id="webPurchase" placeholder="8" min="0">
-                </div>
-                <div class="form-group col-md-4">
-                  <label for="storePurchase">Store Purchases</label>
-                  <input type="number" class="form-control" id="storePurchase" placeholder="10" min="0">
-                </div>
-                <div class="form-group col-md-4">
-                  <label for="webVisit">Web Visit (per Month)</label>
-                  <input type="number" class="form-control" id="webVisit" placeholder="3" min="0">
-                </div>
-              </div>
-            <div class="form-group">
-              <label for="complain">Complain</label>
-              <select id="complain" class="form-control">
-                <option selected value="1">Yes</option>
-                <option value="0">No</option>
-                
-              </select>
-            </div>
-            
-           
-            <button type="submit" class="btn btn-primary">Submit</button>
-          </form>
+      <form>
+        <div class="form-row">
+          <div class="form-group col-md-4">
+            <label for="inputyear">Year Birth</label>
+            <input
+              type="number"
+              class="form-control"
+              id="inputyear"
+              placeholder="1980"
+              min="0"
+            />
+          </div>
+          <div class="form-group col-md-4">
+            <label for="inputEducation">Education</label>
+            <select id="inputEducation" class="form-control">
+              <option selected value="Basic">Basic</option>
+              <option value="2n Cycle">2n Cycle</option>
+              <option value="Graduation">Graduation</option>
+              <option value="Master">Master</option>
+              <option value="PhD">PhD</option>
+            </select>
+          </div>
+          <div class="form-group col-md-4">
+            <label for="maritalStatus">Marital Status</label>
+            <select id="maritalStatus" class="form-control">
+              <option selected value="Single">Single</option>
+              <option value="Together">Together</option>
+              <option value="Married">Married</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widow">Widow</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-4">
+            <label for="income">Income</label>
+            <input
+              type="number"
+              class="form-control"
+              id="income"
+              placeholder="58138"
+              min="0"
+            />
+          </div>
+          <div class="form-group col-md-4">
+            <label for="inputRecency">Recency (Days)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="inputRecency"
+              placeholder="11"
+              min="0"
+            />
+          </div>
+          <div class="form-group col-md-4">
+            <label for="dealPurchase">Deals Purchases</label>
+            <input
+              type="number"
+              class="form-control"
+              id="dealPurchase"
+              placeholder="4"
+              min="0"
+            />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-4">
+            <label for="webPurchase">Web Purchases</label>
+            <input
+              type="number"
+              class="form-control"
+              id="webPurchase"
+              placeholder="8"
+              min="0"
+            />
+          </div>
+          <div class="form-group col-md-4">
+            <label for="storePurchase">Store Purchases</label>
+            <input
+              type="number"
+              class="form-control"
+              id="storePurchase"
+              placeholder="10"
+              min="0"
+            />
+          </div>
+          <div class="form-group col-md-4">
+            <label for="webVisit">Web Visit (per Month)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="webVisit"
+              placeholder="3"
+              min="0"
+            />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="complain">Complain</label>
+          <select id="complain" class="form-control">
+            <option selected value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary mt-3" onclick="predict()">
+          Predict
+        </button>
+      </form>
+      <div id="prediction-result"></div>
     </div>
-    <a href="result_classification.html" class="btn-see-details">See Details</a>
+    <a href="index.html" class="btn-back">Back</a>
 
     <script>
-        // Fetch summary data
-        fetch('http://127.0.0.1:5001/segment', {
-            method: 'POST',
-            body: new URLSearchParams({ cluster_method: 'k-means' }),
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                const summaryTable = document.getElementById('summary-table');
-                summaryTable.innerHTML = ''; // Clear existing rows
+      // Set judul model dari localStorage
+      const modelName =
+        localStorage.getItem("classificationMethod") || "Unknown Model";
+      document.getElementById("model-title").textContent = modelName;
 
-                data.table_summary.forEach((row) => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${row.Cluster}</td>
-                        <td>${row.Description}</td>
-                        <td>${row.Count}</td>
-                    `;
-                    summaryTable.appendChild(tr);
-                });
-            })
-            .catch((error) => {
-                console.error('Error fetching clustering data:', error);
-            });
+      function predict() {
+        const method = localStorage.getItem("classificationMethod"); // Mendapatkan metode klasifikasi yang dipilih
+        const data = {
+          Year_Birth: parseInt(document.getElementById("inputyear").value),
+          Income: parseFloat(document.getElementById("income").value),
+          Education: document.getElementById("inputEducation").value,
+          Marital_Status: document.getElementById("maritalStatus").value,
+          Recency: parseInt(document.getElementById("inputRecency").value),
+          NumDealsPurchases: parseInt(
+            document.getElementById("dealPurchase").value
+          ),
+          NumWebPurchases: parseInt(
+            document.getElementById("webPurchase").value
+          ),
+          NumStorePurchases: parseInt(
+            document.getElementById("storePurchase").value
+          ),
+          NumWebVisitsMonth: parseInt(
+            document.getElementById("webVisit").value
+          ),
+          Complain: parseInt(document.getElementById("complain").value),
+        };
+
+        // Validasi input
+        if (
+          isNaN(data.Year_Birth) ||
+          isNaN(data.Income) ||
+          isNaN(data.Recency) ||
+          isNaN(data.NumDealsPurchases) ||
+          isNaN(data.NumWebPurchases) ||
+          isNaN(data.NumStorePurchases) ||
+          isNaN(data.NumWebVisitsMonth) ||
+          isNaN(data.Complain)
+        ) {
+          alert("Please fill in all fields correctly.");
+          return;
+        }
+
+        // Tentukan endpoint berdasarkan metode klasifikasi
+        let endpoint = "";
+        if (method === "random_forest") {
+          endpoint = "/classify/random_forest";
+        } else if (method === "knn") {
+          endpoint = "/classify/knn";
+        } else {
+          alert("Invalid classification method selected.");
+          print(method);
+          return;
+        }
+
+        fetch(`http://127.0.0.1:5001${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(`Error: ${data.error}`);
+            } else {
+              document.getElementById(
+                "prediction-result"
+              ).innerText = `Predicted Response: ${data.prediction}`;
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            document.getElementById("prediction-result").innerText =
+              "An error occurred. Please try again.";
+          });
+      }
     </script>
-</body>
+  </body>
 </html>
