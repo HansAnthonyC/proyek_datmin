@@ -86,7 +86,7 @@ def visualize():
         return jsonify({"error": "Invalid clustering method"}), 400
 
     return jsonify({
-        "clusters": data.to_dict(orient='records'),
+        "clusters": data.assign(Cluster=result['labels']).to_dict(orient='records'),
         "linkageData": result.get('linkageData', [])
     })
 
