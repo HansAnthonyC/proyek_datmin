@@ -24,7 +24,7 @@ def perform_hierarchical(data, n_clusters=3):
     if X.isnull().values.any():
         X = X.fillna(X.mean())  # Handle missing values
 
-    linked = linkage(X, method='single')  # Generate linkage matrix
+    linked = linkage(X, method='ward')  # Generate linkage matrix
     cluster_labels = fcluster(linked, t=n_clusters, criterion='maxclust')
 
     return {
