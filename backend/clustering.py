@@ -6,7 +6,7 @@ def perform_kmeans(data, n_clusters=3):
     """
     Perform K-Means clustering on the dataset.
     """
-    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'Days_Customer']]
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
     kmeans = KMeans(n_clusters=n_clusters, random_state=42)
     kmeans.fit(X)
     data['Cluster'] = kmeans.predict(X)
@@ -16,23 +16,6 @@ def perform_kmeans(data, n_clusters=3):
         "cluster_centers": kmeans.cluster_centers_.tolist(),
         "labels": data['Cluster'].tolist()
     }
-
-
-def get_cluster_summary(data):
-    """
-    Generate a summary of the clusters.
-    """
-    cluster_summary = (
-        data.groupby('Cluster')
-        .size()
-        .reset_index(name='Count')
-        .assign(Description=lambda df: df['Cluster'].map({
-            0: "High Income, Low Spending",
-            1: "Medium Income, Medium Spending",
-            2: "Low Income, High Spending"
-        }))
-    )
-    return cluster_summary
 
 def perform_hierarchical(data, n_clusters=3):
     """

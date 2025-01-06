@@ -24,17 +24,18 @@ document.getElementById('cluster-form').addEventListener('submit', function (eve
             console.error("Error:", error);
             document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
         });
-        
-    // Fetch summary data
-    fetch('http://127.0.0.1:5000/cluster_summary', {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-    })
-        .then((response) => response.json())
-        .then((data) => {
-            const summaryTable = document.getElementById('summary-table');
-            summaryTable.innerHTML = ''; // Clear existing rows
 
+    // Fetch summary data
+fetch('http://127.0.0.1:5001/cluster_summary', {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+})
+    .then((response) => response.json())
+    .then((data) => {
+        const summaryTable = document.getElementById('summary-table');
+        summaryTable.innerHTML = ''; // Clear existing rows
+
+        if (data.table_summary) {
             data.table_summary.forEach((row) => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -44,10 +45,15 @@ document.getElementById('cluster-form').addEventListener('submit', function (eve
                 `;
                 summaryTable.appendChild(tr);
             });
-        })
-        .catch((error) => {
-            console.error('Error fetching clustering data:', error);
-        });
+        } else {
+            summaryTable.innerHTML = '<tr><td colspan="3">No data available</td></tr>';
+        }
+    })
+    .catch((error) => {
+        console.error('Error fetching clustering data:', error);
+        document.getElementById('summary-table').innerHTML = '<tr><td colspan="3">Error loading data</td></tr>';
+    });
+
 });
 
 function createTable(data) {
