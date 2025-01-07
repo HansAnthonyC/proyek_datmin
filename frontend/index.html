@@ -5,27 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Personality Analysis</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             background: linear-gradient(135deg, #89f7fe, #66a6ff);
             font-family: "Poppins", sans-serif;
             color: #343a40;
         }
-        h1 {
-            margin-top: 20px;
-            color: #132d4b;
-            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
-            font-weight: bold;
-            font-size: 2.5rem;
-            text-align: center;
+        .navbar {
+            background-color: #5c6bc0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
-        .container {
-            max-width: 900px;
-            margin: 50px auto;
-            background: white;
-            border-radius: 10px;
-            padding: 30px;
+        .navbar-brand {
+            color: #fff;
+            font-weight: bold;
+        }
+        .nav-item {
+            text-align: center;
+            margin: 0 10px;
+        }
+        .nav-link {
+            display: inline-block;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #ffffff;
+            color: #5c6bc0 !important;
+        }
+        .hero-section {
+            text-align: center;
+            padding: 100px 20px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #5c6bc0, #66a6ff);
             box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            max-width: 800px;
+            margin: 15px auto;
         }
         .card {
             border-radius: 15px;
@@ -33,13 +62,21 @@
             border: none;
             padding: 20px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+            height: 100%;
         }
-        .btn-primary {
-            background-color: #5c6bc0;
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .btn-primary, .btn-info {
             border: none;
             color: white;
             font-weight: bold;
             transition: all 0.3s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #5c6bc0;
         }
         .btn-primary:hover {
             background-color: #3f51b5;
@@ -47,21 +84,38 @@
         }
         .btn-info {
             background-color: #26c6da;
-            border: none;
-            color: white;
-            font-weight: bold;
-            transition: all 0.3s ease-in-out;
         }
         .btn-info:hover {
             background-color: #00acc1;
             transform: scale(1.03);
         }
+        #about-section {
+            margin-top: 50px;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        #about-section h2 {
+            color: #132d4b;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        #about-section p {
+            color: #444;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: auto;
+        }
         footer {
             margin-top: 50px;
+            background-color: #5c6bc0;
+            padding: 20px 0;
             text-align: center;
             color: #ffffff;
             font-size: 14px;
-            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
         }
         footer a {
             color: #ff8a65;
@@ -73,45 +127,99 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Customer Personality Analysis</h1>
-
-        <!-- Clustering Section -->
-        <div class="card mb-4">
-            <h3 style="color: #5c6bc0">Clustering Analysis</h3>
-            <p>Explore customer segmentation by using clustering methods.</p>
-            <button
-                type="button"
-                class="btn btn-primary mt-3 w-100"
-                onclick="goToClustering()"
-            >
-                Go to Clustering Analysis
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Customer Analysis</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
             </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="nav-home" href="#home" onclick="setActive('home')">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-about" href="#about-section" onclick="setActive('about')">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-profiles" href="profile.html">Profiles</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="nav-charts" href="chart.html">Charts</a>
+                    </li>
+                </ul>
+            </div>
         </div>
+    </nav>
 
-        <!-- Classification Section -->
-        <div class="card">
-            <h3 style="color: #26c6da">Classification Analysis</h3>
-            <label for="classification-method" class="form-label mt-3">Choose Classification Method</label>
-            <select id="classification-method" class="form-select">
-                <option value="random_forest">Random Forest Classifier</option>
-                <option value="knn">K-Nearest Neighbours</option>
-            </select>
-            <button
-                type="button"
-                class="btn btn-info mt-3 w-100"
-                onclick="runClassification()"
-            >
-                Run Classification
-            </button>
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <h1>Welcome to Customer Personality Analysis</h1>
+        <p>
+          Aplikasi ini membantu memahami pola pelanggan melalui segmentasi, analisis profil, prediksi respons, dan rekomendasi pemasaran. Dengan fitur interaktif, Anda dapat membuat keputusan berbasis data untuk strategi pemasaran yang lebih efektif.
+        </p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-6">
+                <!-- Clustering Section -->
+                <div class="card mb-4">
+                    <h3 style="color: #5c6bc0; text-align: center;">Clustering Analysis</h3>
+                    <button
+                        type="button"
+                        class="btn btn-primary mt-3 w-100"
+                        onclick="goToClustering()"
+                    >
+                        Go to Clustering Analysis
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <!-- Classification Section -->
+                <div class="card">
+                    <h3 style="color: #26c6da; ">Classification Analysis</h3>
+                    <label for="classification-method" class="form-label mt-3">Choose Classification Method</label>
+                    <select id="classification-method" class="form-select">
+                        <option value="random_forest">Random Forest Classifier</option>
+                        <option value="knn">K-Nearest Neighbours</option>
+                    </select>
+                    <button
+                        type="button"
+                        class="btn btn-info mt-3 w-100"
+                        onclick="runClassification()"
+                    >
+                        Run Classification
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- About Section -->
+    <div id="about-section" class="container mt-5">
+        <h2>About This Application</h2>
+        <p>
+          Dengan menggunakan teknologi pemrosesan data seperti clustering dan classification, aplikasi ini membantu Anda mengidentifikasi segmen pelanggan, memahami preferensi mereka, dan memprediksi respons terhadap kampanye pemasaran. Dilengkapi dengan visualisasi interaktif dan sistem rekomendasi berbasis data, aplikasi ini merupakan solusi tepat untuk meningkatkan efisiensi dan efektivitas pemasaran Anda.
+        </p>
+    </div>
+
+    <!-- Footer -->
     <footer>
         <p>Project Data Mining ❤️ by <a href="#">Kelompok 13</a></p>
     </footer>
 
     <script>
+        function setActive(section) {
+            // Remove active class from all nav-links
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            // Add active class to the selected section
+            document.getElementById(`nav-${section}`).classList.add('active');
+        }
+
         function goToClustering() {
             window.location.href = "clustering_visualization.html";
         }
