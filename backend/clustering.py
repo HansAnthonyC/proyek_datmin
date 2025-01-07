@@ -10,7 +10,7 @@ def clean_data_for_json(data):
     return np.nan_to_num(data, nan=0, posinf=0, neginf=0).tolist()
 
 def perform_kmeans(data, n_clusters=3):
-    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'MntFishProducts', 'MntSweetProducts', 'MntGoldProds']]
     kmeans = KMeans(n_clusters=n_clusters, random_state=42)
     kmeans.fit(X)
     data['Cluster'] = kmeans.predict(X)
@@ -21,7 +21,7 @@ def perform_kmeans(data, n_clusters=3):
     }
 
 def perform_hierarchical(data, n_clusters=3):
-    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']]
+    X = data[['Income', 'MntWines', 'MntFruits', 'MntMeatProducts', 'MntFishProducts', 'MntSweetProducts', 'MntGoldProds']]
 
     if X.isnull().values.any():
         X = X.fillna(X.mean())  # Handle missing values
