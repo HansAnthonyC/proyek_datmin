@@ -34,23 +34,6 @@
             background-color: #ffffff;
             color: #5c6bc0 !important;
         }
-        .hero-section {
-            text-align: center;
-            padding: 80px 20px;
-            color: #ffffff;
-            background: linear-gradient(135deg, #5c6bc0, #66a6ff);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-        }
-        .hero-section h1 {
-            font-size: 2.5rem;
-            font-weight: bold;
-        }
-        .hero-section p {
-            font-size: 1.2rem;
-            margin-top: 15px;
-            max-width: 800px;
-            margin: 15px auto;
-        }
         .container {
             margin-top: 40px;
         }
@@ -110,12 +93,6 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <h1>Dataset Charts</h1>
-        <p>Visualisasi data lengkap, termasuk distribusi pendapatan, pengeluaran produk, respons kampanye, dan tren lainnya.</p>
-    </section>
-
     <div class="container">
         <!-- Income Distribution -->
         <div class="chart-container">
@@ -129,22 +106,16 @@
             <div id="spending-chart" style="width: 100%; height: 400px;"></div>
         </div>
 
-        <!-- Campaign Response Distribution -->
+        <!-- Spending Trend (Line Chart) -->
         <div class="chart-container">
-            <h4>Campaign Response Distribution</h4>
-            <div id="campaign-chart" style="width: 100%; height: 400px;"></div>
+            <h4>Spending Trend by Segment</h4>
+            <div id="trend-chart" style="width: 100%; height: 400px;"></div>
         </div>
 
-        <!-- Age Trend by Segment -->
+        <!-- Spending Distribution Histogram -->
         <div class="chart-container">
-            <h4>Average Age by Segment (Line Chart)</h4>
-            <div id="age-chart" style="width: 100%; height: 400px;"></div>
-        </div>
-
-        <!-- Bubble Chart -->
-        <div class="chart-container">
-            <h4>Spending Relationship (Bubble Chart)</h4>
-            <div id="bubble-chart" style="width: 100%; height: 400px;"></div>
+            <h4>Spending Distribution (Histogram)</h4>
+            <div id="histogram-chart" style="width: 100%; height: 400px;"></div>
         </div>
     </div>
 
@@ -168,9 +139,8 @@
                         // Plot charts
                         plotIncomeChart(profiles);
                         plotSpendingChart(profiles);
-                        plotCampaignChart(profiles);
-                        plotAgeChart(profiles);
-                        plotBubbleChart(profiles);
+                        plotTrendChart(profiles);
+                        plotHistogramChart(profiles);
                     } else {
                         alert('No profiles found in response.');
                     }
@@ -220,70 +190,47 @@
             Plotly.newPlot('spending-chart', traces, layout);
         }
 
-        function plotCampaignChart(profiles) {
-            const campaigns = ['AcceptedCmp1_mean', 'AcceptedCmp2_mean', 'AcceptedCmp3_mean', 'AcceptedCmp4_mean', 'AcceptedCmp5_mean'];
-            const labels = ['Campaign 1', 'Campaign 2', 'Campaign 3', 'Campaign 4', 'Campaign 5'];
-            const responseData = campaigns.map((campaign, index) => ({
-                label: labels[index],
-                value: profiles.reduce((sum, profile) => sum + (profile[campaign] || 0), 0) // Handle null values
+        function plotTrendChart(profiles) {
+            const clusters = profiles.map(p => `Segment ${p.Cluster}`);
+            const trends = ['MntWines_mean', 'MntFruits_mean', 'MntMeatProducts_mean'];
+
+            const traces = trends.map(trend => ({
+                x: clusters,
+                y: profiles.map(p => p[trend] || 0), // Handle null values
+                type: 'line',
+                name: trend.replace('_mean', '')
             }));
 
-            const trace = {
-                labels: responseData.map(d => d.label),
-                values: responseData.map(d => d.value),
-                type: 'pie',
-                textinfo: 'label+percent',
-                hoverinfo: 'label+value'
-            };
-
             const layout = {
-                title: 'Campaign Response Distribution'
-            };
-
-            Plotly.newPlot('campaign-chart', [trace], layout);
-        }
-
-        function plotAgeChart(profiles) {
-            const clusters = profiles.map(p => `Segment ${p.Cluster}`);
-            const avgAge = profiles.map(p => 2023 - p.Year_Birth_mean || 0); // Handle null values
-
-            const trace = {
-                x: clusters,
-                y: avgAge,
-                type: 'line',
-                marker: { color: '#17becf' },
-                name: 'Average Age'
-            };
-
-            const layout = {
-                title: 'Average Age by Segment',
+                title: 'Spending Trend by Segment',
                 xaxis: { title: 'Segment' },
-                yaxis: { title: 'Average Age (Years)' }
+                yaxis: { title: 'Spending ($)' }
             };
 
-            Plotly.newPlot('age-chart', [trace], layout);
+            Plotly.newPlot('trend-chart', traces, layout);
         }
 
-        function plotBubbleChart(profiles) {
+        function plotHistogramChart(profiles) {
+            const spending = profiles.flatMap(p => [
+                p.MntWines_mean || 0,
+                p.MntFruits_mean || 0,
+                p.MntMeatProducts_mean || 0,
+                p.MntSweetProducts_mean || 0
+            ]);
+
             const trace = {
-                x: profiles.map(p => p.MntWines_mean || 0), // Handle null values
-                y: profiles.map(p => p.MntFruits_mean || 0), // Handle null values
-                text: profiles.map(p => `Segment ${p.Cluster}`),
-                mode: 'markers',
-                marker: {
-                    size: profiles.map(p => (p.NumDealsPurchases_mean || 0) * 10), // Handle null values
-                    color: profiles.map(p => p.Cluster)
-                }
+                x: spending,
+                type: 'histogram',
+                marker: { color: '#ff7f0e' }
             };
 
             const layout = {
-                title: 'Spending Relationship (Bubble Chart)',
-                xaxis: { title: 'Wine Spending' },
-                yaxis: { title: 'Fruit Spending' },
-                showlegend: false
+                title: 'Spending Distribution (Histogram)',
+                xaxis: { title: 'Spending ($)' },
+                yaxis: { title: 'Frequency' }
             };
 
-            Plotly.newPlot('bubble-chart', [trace], layout);
+            Plotly.newPlot('histogram-chart', [trace], layout);
         }
     </script>
 </body>
