@@ -1,7 +1,6 @@
 from scipy.cluster.hierarchy import dendrogram, linkage
 import matplotlib.pyplot as plt
 import pandas as pd
-from preprocess import preprocess_data
 
 def save_dendrogram(data, columns_for_clustering, filename='dendrogram.png'):
     # Ambil data untuk clustering
@@ -33,15 +32,8 @@ if __name__ == "__main__":
         print(f"Error loading dataset: {e}")
         exit()
 
-    # Preprocess dataset
-    try:
-        data_processed = preprocess_data(data)
-    except Exception as e:
-        print(f"Error preprocessing dataset: {e}")
-        exit()
-
     # Columns to use for clustering
     columns_for_clustering = ['Income', 'MntWines', 'MntFruits', 'MntMeatProducts']
 
     # Save dendrogram
-    save_dendrogram(data_processed, columns_for_clustering)
+    save_dendrogram(data, columns_for_clustering)

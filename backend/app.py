@@ -1,7 +1,6 @@
 from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 import pandas as pd
-from preprocess import preprocess_data
 from clustering import perform_kmeans, perform_hierarchical
 from classification import train_random_forest, predict_random_forest, predict_knn
 from classification_preprocess import preprocess_data_classification, education_map, marital_status_map
@@ -18,7 +17,6 @@ logging.basicConfig(level=logging.DEBUG)
 try:
     data = pd.read_csv('data/customer_segmentation.csv')
     logging.info("Dataset loaded successfully.")
-    data_processed = preprocess_data(data)
 except Exception as e:
     logging.error(f"Error loading dataset: {e}")
     data_processed = None
