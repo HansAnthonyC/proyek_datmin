@@ -191,10 +191,33 @@
         <button type="button" class="btn btn-primary mt-3" onclick="predict()">
           Predict
         </button>
+        <button type="button" class="btn btn-primary d-none" data-toggle="modal" data-target="#exampleModalCenter" >
+            Launch demo modal
+          </button>
       </form>
-      <div id="prediction-result"></div>
+      <!-- <div id="prediction-result"></div> -->
     </div>
     <a href="index.html" class="btn-back">Back</a>
+
+    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="exampleModalLongTitle">Prediction</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+                <div id="prediction-result"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              
+            </div>
+          </div>
+        </div>
+      </div>
 
     <script>
       // Set judul model dari localStorage
@@ -272,6 +295,8 @@
             document.getElementById("prediction-result").innerText =
               "An error occurred. Please try again.";
           });
+          const myModal = new bootstrap.Modal(document.getElementById('exampleModalCenter'));
+          myModal.show();
       }
     </script>
   </body>
