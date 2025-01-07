@@ -39,6 +39,13 @@
             color: white !important;
             font-weight: bold;
         }
+        .scatter-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
@@ -69,6 +76,17 @@
         <!-- Scatter Plot -->
         <div class="chart-container">
             <h3 class="text-center">Scatter Plot</h3>
+            <div class="scatter-controls">
+                <label for="scatter-y-axis" class="form-label">Y-Axis:</label>
+                <select id="scatter-y-axis" class="form-select" style="width: auto;">
+                    <option value="MntWines">MntWines</option>
+                    <option value="MntFruits">MntFruits</option>
+                    <option value="MntMeatProducts">MntMeatProducts</option>
+                    <option value="MntFishProducts">MntFishProducts</option>
+                    <option value="MntSweetProducts">MntSweetProducts</option>
+                    <option value="MntGoldProds">MntGoldProds</option>
+                </select>
+            </div>
             <div id="scatter-plot" style="width: 100%; height: 400px;"></div>
         </div>
 
@@ -86,8 +104,14 @@
     </div>
 
     <script>
+        document.getElementById('scatter-y-axis').addEventListener('change', function () {
+            const method = document.getElementById('cluster-method').value;
+            runClustering();
+        });
+
         function runClustering() {
             const method = document.getElementById('cluster-method').value;
+            const yAxisAttribute = document.getElementById('scatter-y-axis').value;
 
             // Reset Dendrogram visibility
             const dendrogramContainer = document.getElementById('dendrogram-container');
@@ -107,7 +131,7 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.clusters) {
-                        plotScatter(data.clusters);
+                        plotScatter(data.clusters, yAxisAttribute);
                         plotBarChart(data.clusters);
                     } else {
                         alert('No clustering data available.');
@@ -123,7 +147,7 @@
             dendrogramImage.src = 'http://127.0.0.1:5001/get_dendrogram';
         }
 
-        function plotScatter(clusters) {
+        function plotScatter(clusters, yAxisAttribute) {
             const clusterColors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd'];
             const scatterData = [];
             const uniqueClusters = [...new Set(clusters.map(d => d.Cluster))];
@@ -132,7 +156,7 @@
                 const clusterPoints = clusters.filter(d => d.Cluster === cluster);
                 scatterData.push({
                     x: clusterPoints.map(d => d.Income),
-                    y: clusterPoints.map(d => d.MntWines),
+                    y: clusterPoints.map(d => d[yAxisAttribute]),
                     mode: 'markers',
                     name: `Cluster ${cluster}`,
                     marker: { color: clusterColors[index % clusterColors.length], size: 8 },
@@ -142,7 +166,7 @@
             const layout = {
                 title: 'Customer Segmentation: Scatter Plot',
                 xaxis: { title: 'Income' },
-                yaxis: { title: 'Mnt Wines' },
+                yaxis: { title: yAxisAttribute },
                 showlegend: true,
             };
 
