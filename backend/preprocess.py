@@ -6,9 +6,6 @@ import numpy as np
 from scipy.stats import zscore
 
 def preprocess_data(data):
-    if 'Dt_Customer' in data.columns:
-        data['Dt_Customer'] = pd.to_datetime(data['Dt_Customer'], format='%d-%m-%Y')
-        data['Days_Customer'] = (datetime.now() - data['Dt_Customer']).dt.days
 
     # Log Income awal
     print("Kolom Income sebelum preprocessing:\n", data['Income'].head())
