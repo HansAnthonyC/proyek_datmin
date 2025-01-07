@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
         form.addEventListener('submit', function (event) {
             event.preventDefault();
             const clusterMethod = document.getElementById('cluster-method').value;
-            document.getElementById('results').innerHTML = '<p>Loading...</p>';
+            document.getElementById('results').innerHTML = '<p></p>';
 
             fetch('http://127.0.0.1:5001/visualize', {
                 method: 'POST',
@@ -24,16 +24,38 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                     createScatterPlot(data.clusters);
                     createBarChart(data.clusters);
-                    if (data.linkageData) {
-                        createDendrogram(data.linkageData);
-                    }
                 })
-                
                 .catch(error => {
                     console.error('Error fetching or processing data:', error);
                     document.getElementById('results').innerHTML = `<p>Error: ${error.message}</p>`;
                 });
-            
+
+            // Load dendrogram jika metode hierarchical dipilih
+            if (clusterMethod === 'hierarchical') {
+                fetch('http://127.0.0.1:5001/get_dendrogram')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Failed to fetch dendrogram image");
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const dendrogramImage = document.getElementById('dendrogram-image');
+        if (dendrogramImage) {  // Cek jika elemen ada
+            dendrogramImage.src = url;
+        } else {
+            console.error('Element with ID dendrogram-image not found.');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading dendrogram image:', error);
+        const dendrogramElement = document.getElementById('dendrogram');
+        if (dendrogramElement) {
+            dendrogramElement.innerHTML = `<p>Error loading dendrogram.</p>`;
+        }
+    });
+            }
         });
     }
 
@@ -111,30 +133,6 @@ function createScatterPlot(data) {
     };
 
     Plotly.newPlot('scatter-plot', traces, layout);
-}
-
-function createDendrogram(linkageData) {
-    const traces = [{
-        type: 'scatter',
-        x: [],
-        y: [],
-        mode: 'lines',
-        line: { color: 'black' }
-    }];
-
-    linkageData.forEach(row => {
-        const [x1, x2, distance, _] = row;
-        traces[0].x.push(x1, x2, null);  // Add x-coordinates
-        traces[0].y.push(distance, distance, null);  // Add y-coordinates
-    });
-
-    const layout = {
-        title: 'Dendrogram',
-        xaxis: { title: 'Cluster Index' },
-        yaxis: { title: 'Distance' }
-    };
-
-    Plotly.newPlot('dendrogram', traces, layout);
 }
 
 function createBarChart(data) {

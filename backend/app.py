@@ -123,7 +123,16 @@ def classify_knn():  # Change function name here to classify_knn
     except Exception as e:
         return jsonify({"error": str(e)})
 
+from flask import send_file
 
+@app.route('/get_dendrogram', methods=['GET'])
+def get_dendrogram():
+    try:
+        # Path ke file dendrogram
+        filepath = 'static/dendrogram.png'
+        return send_file(filepath, mimetype='image/png')
+    except Exception as e:
+        return jsonify({"error": f"Error retrieving dendrogram: {e}"}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)
