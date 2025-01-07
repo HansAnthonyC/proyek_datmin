@@ -24,12 +24,6 @@ def preprocess_data(data):
     columns_to_scale = [col for col in numerical_columns if col not in ['Income', 'Year_Birth']]
     data[columns_to_scale] = scaler.fit_transform(data[columns_to_scale])
 
-    # Replace outliers with median for each numerical column
-    for col in numerical_columns:
-        median_value = data[col].median()
-        outlier_indices = np.abs(zscore(data[col])) > 3
-        data[col] = np.where(outlier_indices, median_value, data[col])
-
     # Log Income akhir
     print("Kolom Income setelah preprocessing:\n", data['Income'].head())
 
