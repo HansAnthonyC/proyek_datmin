@@ -112,10 +112,10 @@
             <div id="trend-chart" style="width: 100%; height: 400px;"></div>
         </div>
 
-        <!-- Spending Distribution Histogram -->
+        <!-- Product Spending Proportion (Pie Chart) -->
         <div class="chart-container">
-            <h4>Spending Distribution (Histogram)</h4>
-            <div id="histogram-chart" style="width: 100%; height: 400px;"></div>
+            <h4>Product Spending Proportion (Pie Chart)</h4>
+            <div id="pie-chart" style="width: 100%; height: 400px;"></div>
         </div>
     </div>
 
@@ -140,7 +140,7 @@
                         plotIncomeChart(profiles);
                         plotSpendingChart(profiles);
                         plotTrendChart(profiles);
-                        plotHistogramChart(profiles);
+                        plotPieChart(profiles);
                     } else {
                         alert('No profiles found in response.');
                     }
@@ -149,7 +149,7 @@
         });
 
         function plotIncomeChart(profiles) {
-            const income = profiles.map(p => p.Income_mean || 0); // Handle null values
+            const income = profiles.map(p => p.Income_mean || 0);
             const clusters = profiles.map(p => `Segment ${p.Cluster}`);
 
             const trace = {
@@ -175,7 +175,7 @@
             const labels = ['Wines', 'Fruits', 'Meat Products', 'Sweet Products'];
             const traces = profiles.map(p => ({
                 x: labels,
-                y: products.map(product => p[product] || 0), // Handle null values
+                y: products.map(product => p[product] || 0),
                 type: 'bar',
                 name: `Segment ${p.Cluster}`
             }));
@@ -196,7 +196,7 @@
 
             const traces = trends.map(trend => ({
                 x: clusters,
-                y: profiles.map(p => p[trend] || 0), // Handle null values
+                y: profiles.map(p => p[trend] || 0),
                 type: 'line',
                 name: trend.replace('_mean', '')
             }));
@@ -210,27 +210,30 @@
             Plotly.newPlot('trend-chart', traces, layout);
         }
 
-        function plotHistogramChart(profiles) {
-            const spending = profiles.flatMap(p => [
-                p.MntWines_mean || 0,
-                p.MntFruits_mean || 0,
-                p.MntMeatProducts_mean || 0,
-                p.MntSweetProducts_mean || 0
-            ]);
+        function plotPieChart(profiles) {
+            const totalSpending = profiles.reduce((totals, profile) => {
+                totals[0] += profile.MntWines_mean || 0;
+                totals[1] += profile.MntFruits_mean || 0;
+                totals[2] += profile.MntMeatProducts_mean || 0;
+                totals[3] += profile.MntSweetProducts_mean || 0;
+                return totals;
+            }, [0, 0, 0, 0]);
+
+            const labels = ['Wines', 'Fruits', 'Meat Products', 'Sweet Products'];
 
             const trace = {
-                x: spending,
-                type: 'histogram',
-                marker: { color: '#ff7f0e' }
+                labels: labels,
+                values: totalSpending,
+                type: 'pie',
+                textinfo: 'label+percent',
+                hoverinfo: 'label+value'
             };
 
             const layout = {
-                title: 'Spending Distribution (Histogram)',
-                xaxis: { title: 'Spending ($)' },
-                yaxis: { title: 'Frequency' }
+                title: 'Product Spending Proportion'
             };
 
-            Plotly.newPlot('histogram-chart', [trace], layout);
+            Plotly.newPlot('pie-chart', [trace], layout);
         }
     </script>
 </body>
