@@ -37,8 +37,6 @@ def segment():
         if cluster_method.lower() == 'kmeans':
             result_kmeans = perform_kmeans(data_processed)
             data_with_clusters['Cluster'] = result_kmeans['labels']
-            print(f"Cluster Labels (K-Means): {data_with_clusters['Cluster'].unique()}")  # Debugging
-
             cluster_descriptions = {
                 0: "High Income, Low Spending",
                 1: "Medium Income, Medium Spending",
@@ -49,8 +47,6 @@ def segment():
         elif cluster_method.lower() == 'hierarchical':
             result_hierarchical = perform_hierarchical(data_processed)
             data_with_clusters['Cluster'] = result_hierarchical['labels']
-            print(f"Cluster Labels (Hierarchical): {data_with_clusters['Cluster'].unique()}")  # Debugging
-
             cluster_descriptions = {
                 1: "Low Income, High Spending",
                 2: "Medium Income, Medium Spending",
@@ -64,31 +60,82 @@ def segment():
         relevant_columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster', 'Cluster Description']
         data_to_display = data_with_clusters[relevant_columns].fillna("N/A")
 
-        print("Sample Data to Send to Frontend:")  # Debugging
-        print(data_to_display.head())  # Tampilkan contoh data yang dikirim ke frontend
-
         return jsonify({"table_data": data_to_display.to_dict(orient='records')})
 
     except Exception as e:
         print(f"Error during clustering: {e}")
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/visualize', methods=['POST'])
 def visualize():
+    try:
+        cluster_method = request.form.get('cluster_method', 'kmeans')
+        n_clusters = int(request.form.get('n_clusters', 3))
+
+        if cluster_method == 'kmeans':
+            result = perform_kmeans(data_processed, n_clusters=n_clusters)
+        elif cluster_method == 'hierarchical':
+            result = perform_hierarchical(data_processed, n_clusters=n_clusters)
+        else:
+            return jsonify({"error": "Invalid clustering method"}), 400
+
+        return jsonify({
+            "clusters": data_processed.assign(Cluster=result['labels']).to_dict(orient='records'),
+            "linkageData": result.get('linkageData', [])
+        })
+
+    except Exception as e:
+        print(f"Error during visualization: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/profile_segments', methods=['POST'])
+def profile_segments():
     cluster_method = request.form.get('cluster_method', 'kmeans')
-    n_clusters = int(request.form.get('n_clusters', 3))
 
-    if cluster_method == 'kmeans':
-        result = perform_kmeans(data, n_clusters=n_clusters)
-    elif cluster_method == 'hierarchical':
-        result = perform_hierarchical(data, n_clusters=n_clusters)
-    else:
-        return jsonify({"error": "Invalid clustering method"}), 400
+    if data_processed is None:
+        return jsonify({"error": "Dataset not loaded"}), 500
 
-    return jsonify({
-        "clusters": data.assign(Cluster=result['labels']).to_dict(orient='records'),
-        "linkageData": result.get('linkageData', [])
-    })
+    try:
+        if cluster_method.lower() == 'kmeans':
+            result = perform_kmeans(data_processed)
+        elif cluster_method.lower() == 'hierarchical':
+            result = perform_hierarchical(data_processed)
+        else:
+            return jsonify({"error": "Invalid clustering method"}), 400
+
+        data_with_clusters = data_processed.copy()
+        data_with_clusters['Cluster'] = result['labels']
+
+        # Generate profiles
+        profiles = data_with_clusters.groupby('Cluster').agg({
+            'Income': ['mean', 'median'],
+            'Year_Birth': 'mean',
+            'MntWines': 'mean',
+            'MntFruits': 'mean',
+            'MntMeatProducts': 'mean',
+            'MntSweetProducts': 'mean',
+            'MntGoldProds': 'mean',
+            'AcceptedCmp1': 'mean',
+            'AcceptedCmp2': 'mean',
+            'AcceptedCmp3': 'mean',
+            'AcceptedCmp4': 'mean',
+            'AcceptedCmp5': 'mean',
+            'Response': 'mean',
+            'NumDealsPurchases': 'mean',
+            'NumWebPurchases': 'mean',
+            'NumStorePurchases': 'mean',
+        }).reset_index()
+
+        profiles.columns = ['_'.join(col).strip('_') for col in profiles.columns.values]
+        profiles.rename(columns={'Cluster_': 'Cluster'}, inplace=True)
+
+        return jsonify({"profiles": profiles.to_dict(orient='records')})
+
+    except Exception as e:
+        print(f"Error during profile generation: {e}")
+        return jsonify({"error": str(e)}), 500
 
 
 features = [
@@ -97,16 +144,20 @@ features = [
 ]
 target = 'Response'
 
-# Preprocess dataset
-data = preprocess_data_classification(data)
-rf_model, scaler, accuracy, report = train_random_forest(data, features, target)
-print(f"Model trained with random forest accuracy: {accuracy}")
+# Preprocess dataset for classification
+try:
+    data_classification = preprocess_data_classification(data.copy())
+    rf_model, scaler, accuracy, report = train_random_forest(data_classification, features, target)
+    print(f"Model trained with random forest accuracy: {accuracy}")
+except Exception as e:
+    print(f"Error training classification model: {e}")
+    rf_model, scaler = None, None
+
 
 @app.route('/classify/random_forest', methods=['POST'])
 def classify_random_forest():
     input_data = request.json
     try:
-        # Prediksi menggunakan fungsi dari classification.py
         prediction = predict_random_forest(rf_model, scaler, input_data, education_map, marital_status_map)
         return jsonify({"prediction": prediction})
     except Exception as e:
@@ -114,15 +165,13 @@ def classify_random_forest():
 
 
 @app.route('/classify/knn', methods=['POST'])
-def classify_knn():  # Change function name here to classify_knn
+def classify_knn():
     input_data = request.json
     try:
-        # Prediksi menggunakan fungsi dari classification.py
         prediction = predict_knn(rf_model, scaler, input_data, education_map, marital_status_map)
         return jsonify({"prediction": prediction})
     except Exception as e:
         return jsonify({"error": str(e)})
-
 
 
 if __name__ == '__main__':

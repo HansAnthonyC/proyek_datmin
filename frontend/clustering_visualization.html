@@ -49,9 +49,26 @@
         background-color: #3f51b5;
         transform: scale(1.05);
       }
+      .navbar {
+            background-color: #2c3e50;
+      }
+      .navbar-brand {
+          color: white !important;
+          font-weight: bold;
+      }
     </style>
   </head>
   <body>
+    <!-- navbar -->
+    <nav class="navbar navbar-expand-lg">
+      <a class="navbar-brand ms-4" href="index.html">Customer Personality Analysis</a>
+      <div class="ms-auto me-4">
+          <a href="index.html" class="btn btn-light">Home</a>
+          <a href="clustering_visualization.html" class="btn btn-light">Clustering</a>
+          <a href="profile.html" class="btn btn-light">Profiles</a>
+      </div>
+  </nav>
+  
     <div class="container">
       <h1>Clustering Visualization</h1>
 
@@ -83,14 +100,63 @@
         <div id="bar-chart" style="width: 100%; height: 400px"></div>
       </div>
 
+      <!-- Tambahan untuk Profil Pelanggan -->
+      <div class="chart-container">
+        <h3 class="text-center">Cluster Profiles</h3>
+        <button type="button" class="btn btn-info mb-3" onclick="loadProfiles()">View Customer Profiles</button>
+        <div id="profile-results" style="overflow-x: auto;">
+          <p>Click "View Customer Profiles" to load segment profiles.</p>
+        </div>
+      </div>
+
       <!-- Tombol Back -->
-      <button class="btn-back" onclick="goBack()">Back</button>
+      <!-- <button class="btn-back" onclick="goBack()">Back</button> -->
     </div>
 
     <script>
       // Fungsi untuk kembali ke halaman sebelumnya
       function goBack() {
         window.history.back();
+      }
+
+      // Fungsi untuk memuat Profil Pelanggan
+      function loadProfiles() {
+        const clusterMethod = document.getElementById('cluster-method').value;
+        document.getElementById('profile-results').innerHTML = '<p>Loading...</p>';
+
+        fetch('http://127.0.0.1:5001/profile_segments', {
+          method: 'POST',
+          body: new URLSearchParams({ cluster_method: clusterMethod }),
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.profiles) {
+              const profiles = data.profiles;
+              let tableHTML = '<table class="table table-striped">';
+              tableHTML += '<thead><tr>';
+              Object.keys(profiles[0]).forEach((col) => {
+                tableHTML += `<th>${col.replace('_', ' ')}</th>`;
+              });
+              tableHTML += '</tr></thead><tbody>';
+              profiles.forEach((profile) => {
+                tableHTML += '<tr>';
+                Object.values(profile).forEach((value) => {
+                  tableHTML += `<td>${value}</td>`;
+                });
+                tableHTML += '</tr>';
+              });
+              tableHTML += '</tbody></table>';
+              document.getElementById('profile-results').innerHTML = tableHTML;
+            } else {
+              document.getElementById('profile-results').innerHTML =
+                '<p>No profiles found.</p>';
+            }
+          })
+          .catch((error) => {
+            console.error('Error fetching profiles:', error);
+            document.getElementById('profile-results').innerHTML = `<p>Error: ${error.message}</p>`;
+          });
       }
     </script>
 

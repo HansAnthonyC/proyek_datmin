@@ -7,7 +7,7 @@
    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
    <style>
        body {
-           background: linear-gradient(135deg, #89f7fe, #66a6ff); /* Gradasi latar belakang */
+           background: linear-gradient(135deg, #89f7fe, #66a6ff); /* Background gradient */
            font-family: 'Poppins', sans-serif;
            color: #343a40;
        }
@@ -23,21 +23,21 @@
 
        /* Navbar Styling */
        .navbar {
-           background-color: #2c3e50; /* Biru gelap untuk kontras */
+           background-color: #2c3e50; /* Dark blue */
            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
            display: flex;
-           align-items: center; /* Elemen di dalam navbar berada di tengah secara vertikal */
+           align-items: center;
            justify-content: space-between;
        }
 
        .navbar .navbar-brand {
-           color: #ffffff; /* Putih untuk teks */
+           color: #ffffff;
            font-weight: bold;
            font-size: 1.5rem;
        }
 
        .navbar .navbar-brand:hover {
-           color: #ecf0f1; /* Hover efek */
+           color: #ecf0f1;
            text-decoration: none;
        }
 
@@ -47,7 +47,7 @@
            background: #ffffff;
            border-radius: 10px;
            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-           overflow-x: auto; /* Responsif untuk layar kecil */
+           overflow-x: auto;
        }
 
        .table th {
@@ -64,44 +64,43 @@
        }
 
        .table-striped tbody tr:nth-of-type(odd) {
-           background-color: #f9f9f9; /* Warna baris ganjil */
+           background-color: #f9f9f9; /* Odd row color */
        }
 
        .table-striped tbody tr:hover {
-           background-color: #f1f1f1; /* Warna saat hover */
+           background-color: #f1f1f1; /* Hover row color */
+       }
+
+       .btn-primary {
+           background-color: #5c6bc0;
+           color: white;
+           font-weight: bold;
+           border-radius: 5px;
+           padding: 10px 20px;
+           margin-bottom: 20px;
+       }
+
+       .btn-primary:hover {
+           background-color: #3f51b5;
+           transform: scale(1.05);
        }
 
        footer {
            margin-top: 50px;
            text-align: center;
-           color: #ffffff;
+           color: #555;
            font-size: 14px;
-           text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+           font-weight: bold;
        }
 
        footer a {
-           color: #ff8a65;
+           color: #26c6da;
            text-decoration: none;
        }
 
        footer a:hover {
            text-decoration: underline;
        }
-
-       .btn-back {
-           background-color: #f39c12;
-           color: white;
-           font-weight: bold;
-           border-radius: 5px;
-           padding: 10px 20px;
-           text-decoration: none;
-       }
-
-       .btn-back:hover {
-           background-color: #e67e22;
-           transform: scale(1.05);
-       }
-
    </style>
 </head>
 <body>
@@ -109,16 +108,20 @@
    <nav class="navbar navbar-expand-lg">
        <a class="navbar-brand ms-4" href="index.html">Customer Personality Analysis</a>
        <div class="ms-auto me-4">
-           <a href="index.html" class="btn btn-back">Back to Dashboard</a>
+           <a href="index.html" class="btn btn-secondary">Back to Dashboard</a>
        </div>
    </nav>
- 
 
    <div class="container">
-       <h1>Clustering Results: <span id="method-title">K-Means Clustering</span></h1>
+       <h1>Clustering Results</h1>
 
+       <!-- Button to View Segment Profiles -->
+       <button class="btn btn-primary" onclick="loadProfiles()">View Segment Profiles</button>
+
+       <!-- Table for Clustering Results -->
        <div class="table-container">
-           <table class="table table-striped table-hover">
+           <h3>Clustering Table</h3>
+           <table class="table table-striped">
                <thead>
                    <tr>
                        <th>Year Birth</th>
@@ -130,51 +133,93 @@
                    </tr>
                </thead>
                <tbody id="results-table">
-                   <!-- Rows akan diisi oleh JavaScript -->
+                   <!-- Rows will be populated dynamically -->
                </tbody>
-           </table>        
+           </table>
+       </div>
+
+       <!-- Table for Segment Profiles -->
+       <div class="table-container">
+           <h3>Segment Profiles</h3>
+           <div id="profile-results">
+               <p>Click "View Segment Profiles" to load profiles.</p>
+           </div>
        </div>
 
        <footer>
-           Project Data Mining ❤️ by <a href="#">Kelompok 13</a>
+           <p>Project Data Mining ❤️ by <a href="#">Kelompok 13</a></p>
        </footer>
    </div>
 
    <script>
-       // Mengambil metode clustering dari localStorage
-       const method = localStorage.getItem('clusterMethod') || 'K-Means Clustering';
-       document.getElementById('method-title').textContent = method;
-
-       // Ambil data dan tampilkan
+       // Load clustering data
        fetch('http://127.0.0.1:5001/segment', {
            method: 'POST',
-           body: new URLSearchParams({ cluster_method: method.toLowerCase() }),
+           body: new URLSearchParams({ cluster_method: localStorage.getItem('clusterMethod') || 'kmeans' }),
            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
        })
-           .then((response) => response.json())
-           .then((data) => {
+           .then(response => response.json())
+           .then(data => {
                if (data.table_data) {
                    const resultsTable = document.getElementById('results-table');
+                   const columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster', 'Cluster Description'];
                    resultsTable.innerHTML = ''; // Clear existing rows
 
-                   // Tentukan kolom sesuai dengan yang dikirim oleh backend
-                   const columns = ['Year_Birth', 'Income', 'MntWines', 'MntFruits', 'Cluster', 'Cluster Description'];
-
-                   data.table_data.forEach((row) => {
+                   data.table_data.forEach(row => {
                        const tr = document.createElement('tr');
-                       columns.forEach((col) => {
+                       columns.forEach(col => {
                            const td = document.createElement('td');
-                           // Pastikan nilai 0 tidak diganti dengan 'N/A'
                            td.textContent = row[col] !== null && row[col] !== undefined ? row[col] : 'N/A';
                            tr.appendChild(td);
                        });
                        resultsTable.appendChild(tr);
                    });
+               } else {
+                   console.error('No data received for clustering results.');
                }
            })
-           .catch((error) => {
+           .catch(error => {
                console.error('Error fetching clustering data:', error);
            });
+
+       // Load segment profiles
+       function loadProfiles() {
+           const method = localStorage.getItem('clusterMethod') || 'kmeans';
+           document.getElementById('profile-results').innerHTML = '<p>Loading...</p>';
+
+           fetch('http://127.0.0.1:5001/profile_segments', {
+               method: 'POST',
+               body: new URLSearchParams({ cluster_method: method }),
+               headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+           })
+               .then(response => response.json())
+               .then(data => {
+                   if (data.profiles) {
+                       const profiles = data.profiles;
+                       let tableHTML = '<table class="table table-striped">';
+                       tableHTML += '<thead><tr>';
+                       Object.keys(profiles[0]).forEach(col => {
+                           tableHTML += `<th>${col.replace('_', ' ')}</th>`;
+                       });
+                       tableHTML += '</tr></thead><tbody>';
+                       profiles.forEach(profile => {
+                           tableHTML += '<tr>';
+                           Object.values(profile).forEach(value => {
+                               tableHTML += `<td>${value}</td>`;
+                           });
+                           tableHTML += '</tr>';
+                       });
+                       tableHTML += '</tbody></table>';
+                       document.getElementById('profile-results').innerHTML = tableHTML;
+                   } else {
+                       document.getElementById('profile-results').innerHTML = '<p>No profiles found.</p>';
+                   }
+               })
+               .catch(error => {
+                   console.error('Error fetching profiles:', error);
+                   document.getElementById('profile-results').innerHTML = `<p>Error: ${error.message}</p>`;
+               });
+       }
    </script>
 </body>
 </html>
