@@ -1,21 +1,26 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 import pandas as pd
 from preprocess import preprocess_data
 from clustering import perform_kmeans, perform_hierarchical
 from classification import train_random_forest, predict_random_forest, predict_knn
 from classification_preprocess import preprocess_data_classification, education_map, marital_status_map
+import logging
 
+# Initialize Flask app
 app = Flask(__name__)
 CORS(app)
+
+# Enable logging
+logging.basicConfig(level=logging.DEBUG)
 
 # Load dataset
 try:
     data = pd.read_csv('data/customer_segmentation.csv')
-    print("Dataset loaded successfully.")
+    logging.info("Dataset loaded successfully.")
     data_processed = preprocess_data(data)
 except Exception as e:
-    print(f"Error loading dataset: {e}")
+    logging.error(f"Error loading dataset: {e}")
     data_processed = None
 
 
@@ -30,6 +35,7 @@ def segment():
         return jsonify({"error": "Dataset not loaded"}), 500
 
     cluster_method = request.form.get('cluster_method')
+    logging.info(f"Segmentation requested with method: {cluster_method}")
 
     try:
         data_with_clusters = data.copy()
@@ -63,7 +69,7 @@ def segment():
         return jsonify({"table_data": data_to_display.to_dict(orient='records')})
 
     except Exception as e:
-        print(f"Error during clustering: {e}")
+        logging.error(f"Error during clustering: {e}")
         return jsonify({"error": str(e)}), 500
 
 
@@ -72,6 +78,7 @@ def visualize():
     try:
         cluster_method = request.form.get('cluster_method', 'kmeans')
         n_clusters = int(request.form.get('n_clusters', 3))
+        logging.info(f"Visualization requested with method: {cluster_method}, clusters: {n_clusters}")
 
         if cluster_method == 'kmeans':
             result = perform_kmeans(data_processed, n_clusters=n_clusters)
@@ -86,13 +93,14 @@ def visualize():
         })
 
     except Exception as e:
-        print(f"Error during visualization: {e}")
+        logging.error(f"Error during visualization: {e}")
         return jsonify({"error": str(e)}), 500
 
 
 @app.route('/profile_segments', methods=['POST'])
 def profile_segments():
     cluster_method = request.form.get('cluster_method', 'kmeans')
+    logging.info(f"Profile segmentation requested with method: {cluster_method}")
 
     if data_processed is None:
         return jsonify({"error": "Dataset not loaded"}), 500
@@ -126,7 +134,7 @@ def profile_segments():
             'NumDealsPurchases': 'mean',
             'NumWebPurchases': 'mean',
             'NumStorePurchases': 'mean',
-        }).reset_index()
+        }).reset_index().fillna(0)
 
         profiles.columns = ['_'.join(col).strip('_') for col in profiles.columns.values]
         profiles.rename(columns={'Cluster_': 'Cluster'}, inplace=True)
@@ -134,7 +142,7 @@ def profile_segments():
         return jsonify({"profiles": profiles.to_dict(orient='records')})
 
     except Exception as e:
-        print(f"Error during profile generation: {e}")
+        logging.error(f"Error during profile generation: {e}")
         return jsonify({"error": str(e)}), 500
 
 
@@ -148,9 +156,9 @@ target = 'Response'
 try:
     data_classification = preprocess_data_classification(data.copy())
     rf_model, scaler, accuracy, report = train_random_forest(data_classification, features, target)
-    print(f"Model trained with random forest accuracy: {accuracy}")
+    logging.info(f"Model trained with random forest accuracy: {accuracy}")
 except Exception as e:
-    print(f"Error training classification model: {e}")
+    logging.error(f"Error training classification model: {e}")
     rf_model, scaler = None, None
 
 
@@ -161,6 +169,7 @@ def classify_random_forest():
         prediction = predict_random_forest(rf_model, scaler, input_data, education_map, marital_status_map)
         return jsonify({"prediction": prediction})
     except Exception as e:
+        logging.error(f"Error during random forest prediction: {e}")
         return jsonify({"error": str(e)})
 
 
@@ -171,18 +180,19 @@ def classify_knn():
         prediction = predict_knn(rf_model, scaler, input_data, education_map, marital_status_map)
         return jsonify({"prediction": prediction})
     except Exception as e:
+        logging.error(f"Error during KNN prediction: {e}")
         return jsonify({"error": str(e)})
 
-from flask import send_file
 
 @app.route('/get_dendrogram', methods=['GET'])
 def get_dendrogram():
     try:
-        # Path ke file dendrogram
         filepath = 'static/dendrogram.png'
         return send_file(filepath, mimetype='image/png')
     except Exception as e:
+        logging.error(f"Error retrieving dendrogram: {e}")
         return jsonify({"error": f"Error retrieving dendrogram: {e}"}), 500
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)
