@@ -1,19 +1,25 @@
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
 import pandas as pd
-from datetime import datetime
-import numpy as np
+from sklearn.preprocessing import LabelEncoder
 from scipy.stats import zscore
 
 def preprocess_data(data):
 
-    categorical_columns = data.select_dtypes(include=['object']).columns
-    categorical_columns = [col for col in categorical_columns if col != 'Income']
-    for col in categorical_columns:
-        data[col] = data[col].astype('category').cat.codes
+    print(data.info())  # Memeriksa tipe data
+    print(data.describe())  # Statistik deskriptif
+    print(data.isnull().sum())  # Cek missing values
 
-    numerical_columns = data.select_dtypes(include=['int64', 'float64']).columns
-    imputer = SimpleImputer(strategy='mean')
-    data[numerical_columns] = imputer.fit_transform(data[numerical_columns])
+    data['Income'].fillna(data['Income'].median(), inplace=True)
+    data['Dt_Customer'] = pd.to_datetime(data['Dt_Customer'], format='%d-%m-%Y')
+    le_education = LabelEncoder()
+    data['Education'] = le_education.fit_transform(data['Education'])
+    le_marital = LabelEncoder()
+    data['Marital_Status'] = le_marital.fit_transform(data['Marital_Status'])
+
+    print("Marital_Status Encoding Mapping:")
+    print(dict(zip(le_marital.classes_, le_marital.transform(le_marital.classes_))))
+
+    print("\nEducation Encoding Mapping:")
+    print(dict(zip(le_education.classes_, le_education.transform(le_education.classes_))))
+
 
     return data
