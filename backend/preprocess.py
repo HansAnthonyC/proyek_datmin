@@ -7,24 +7,13 @@ from scipy.stats import zscore
 
 def preprocess_data(data):
 
-    # Log Income awal
-    print("Kolom Income sebelum preprocessing:\n", data['Income'].head())
-
     categorical_columns = data.select_dtypes(include=['object']).columns
-    categorical_columns = [col for col in categorical_columns if col != 'Income']  # Jangan ubah Income
+    categorical_columns = [col for col in categorical_columns if col != 'Income']
     for col in categorical_columns:
         data[col] = data[col].astype('category').cat.codes
 
     numerical_columns = data.select_dtypes(include=['int64', 'float64']).columns
     imputer = SimpleImputer(strategy='mean')
     data[numerical_columns] = imputer.fit_transform(data[numerical_columns])
-
-    # Normalize numeric columns (except Income and Year_Birth)
-    scaler = StandardScaler()
-    columns_to_scale = [col for col in numerical_columns if col not in ['Income', 'Year_Birth']]
-    data[columns_to_scale] = scaler.fit_transform(data[columns_to_scale])
-
-    # Log Income akhir
-    print("Kolom Income setelah preprocessing:\n", data['Income'].head())
 
     return data
